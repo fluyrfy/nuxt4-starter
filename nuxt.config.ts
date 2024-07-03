@@ -5,7 +5,8 @@ export default defineNuxtConfig({
 	css: ["element-plus/dist/index.css", "@/assets/scss/all.scss"],
 	modules: ["@element-plus/nuxt"],
 	devServer: {
-		host: '0.0.0.0',
+		host: "0.0.0.0",
+		port: 3000
 	},
 	app: {
 		head: {
@@ -19,6 +20,7 @@ export default defineNuxtConfig({
 			API_BASE: process.env.API_BASE
 		}
 	},
+	plugins: ["~/plugins/vh.client.js"],
 	devtools: { enabled: true },
 	vite: {
 		css: {

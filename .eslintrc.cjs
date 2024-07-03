@@ -3,15 +3,15 @@ module.exports = {
 		browser: true,
 		es2023: true
 	},
-	extends: ["@nuxtjs", "prettier", "@nuxtjs/eslint-config-typescript"],
+	extends: ["@nuxtjs", "plugin:nuxt/recommended", "plugin:prettier/recommended"],
 	parserOptions: {
 		ecmaVersion: 2023,
-		sourceType: "module",
-		// parser: '@typescript-eslint/parser'
+		sourceType: "module"
 	},
 	plugins: ["prettier"],
 	rules: {
 		"no-undef": "off",
+		"no-unused-vars": "off",
 		"prettier/prettier": "error"
 	}
 };

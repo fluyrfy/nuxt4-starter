@@ -6,7 +6,7 @@
 </template>
 
 <script setup>
-const env = useRuntimeConfig()
+// const env = useRuntimeConfig()
 // const { hello } = useUtils();
 // hello();
 // const route = useRoute(); // 取得路由資訊
