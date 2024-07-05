@@ -1,3 +1,24 @@
+// fontFamily
+$playfair: "Playfair Display", serif;
+
 $font-4F: red;
-$Bg-FBFBFB: #fbfbfb;
+$color2F2F2F: #2f2f2f;
+$color939393: #939393;
+$bg-FBFBFB: #fbfbfb;
 $bg-EFF4F6: #eff4f6;
+$bg-FCFCFC: #fcfcfc;
+$bg-BCBCBC: #bcbcbc;
+$bg-F7F7F5: #f7f7f5;
+
+$p: 14px;
+h1 {
+	font-size: 36px;
+}
+
+// flex
+@mixin flex($align: center, $justify: center, $direction: row) {
+	display: flex;
+	align-items: $align;
+	justify-content: $justify;
+	flex-direction: $direction;
+}
