@@ -28,17 +28,17 @@ export default defineNuxtConfig({
 		}
 	},
 	i18n: {
-		defaultLocale: "zh-TW",
+		defaultLocale: "zh",
 		strategy: "prefix",
 		langDir: "locales/",
 		locales: [
 			{
-				code: "en-US",
+				code: "en",
 				iso: "en-US",
 				file: "en-US.js"
 			},
 			{
-				code: "zh-TW",
+				code: "zh",
 				iso: "zh-TW",
 				file: "zh-TW.js"
 			}
