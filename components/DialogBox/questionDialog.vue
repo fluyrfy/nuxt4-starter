@@ -2,10 +2,10 @@
 	<div class="dialogBox_questionDialog">
 		<div v-for="(item, index) in questionMsg" :key="index" class="questionDialog">
 			<div v-if="item.type === 0" class="questionDialog_logo">
-				<img src="~/public/logoGIF/logo01.gif" alt="" />
+				<img src="/public/logoGIF/logo01.gif" alt="" />
 			</div>
 			<div :class="item.type === 0 ? 'questionDialog_content' : 'questionDialog_content user'">
-				<div class="text-primary" v-html="item.content"></div>
+				<div class="text-primary">{{ item.content }}</div>
 			</div>
 		</div>
 	</div>
@@ -24,6 +24,8 @@ const questionMsg = ref(props.questionDialog);
 
 <style lang="scss">
 .dialogBox_questionDialog {
+	max-width: 769px;
+	margin: 0 auto;
 	.questionDialog {
 		padding: 18px 0;
 		@include flex(flex-start, flex-start);
@@ -48,6 +50,7 @@ const questionMsg = ref(props.questionDialog);
 				text-align: justify;
 				line-height: 1.5;
 				overflow-wrap: break-word;
+				white-space: pre-wrap;
 			}
 			p,
 			span {

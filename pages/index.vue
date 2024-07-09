@@ -8,10 +8,10 @@
 				</div>
 
 				<div class="linkToPage">
-					<el-button type="primary" tag="a" :href="localePath('/dialogBox')">
+					<NuxtLink :to="localePath('/dialogBox')" class="linkToPage_link">
 						<img src="~/public/icon/emoji-people.svg" alt="" />
 						<p>前往對話</p>
-					</el-button>
+					</NuxtLink>
 				</div>
 			</div>
 			<!-- <div class="indexPage_body">
@@ -48,21 +48,18 @@
 			width: 100%;
 			margin-top: 5%;
 			@include flex(center, center);
-			.el-button {
+			.linkToPage_link {
 				width: 100%;
 				max-width: 340px;
 				border-radius: 16px;
 				padding: 26px 0;
-				height: auto;
-				border: 0px solid #f7f7f5;
 				background: #f7f7f5;
+				@include flex(center, center, column);
+				text-decoration: none;
 				box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.15);
 				p {
 					color: #2f2f2f;
 					margin-top: 10px;
-				}
-				span {
-					flex-direction: column;
 				}
 			}
 		}

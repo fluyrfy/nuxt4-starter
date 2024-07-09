@@ -2,10 +2,10 @@
 	<div class="CMPT-LeftBar">
 		<div class="CMPT-LeftBar_tool">
 			<el-button class="icon">
-				<img src="~/public/icon/icons_minify.svg" alt="" />
+				<img src="/public/icon/icons_minify.svg" alt="" />
 			</el-button>
 			<el-button class="icon">
-				<img src="~/public/icon/filled.svg" alt="" />
+				<img src="/public/icon/filled.svg" alt="" />
 			</el-button>
 		</div>
 		<div class="CMPT-LeftBar_body">

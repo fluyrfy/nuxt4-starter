@@ -1,12 +1,13 @@
 <template>
 	<div class="CMPT-dialogBox">
-		<div class="CMPT-dialogBox_element">
+		<div ref="dialogBoxElement" class="CMPT-dialogBox_element" @scroll="handleScroll">
 			<div class="CMPT-dialogBox_element--body">
-				<!-- <DialogBoxUserDialog :userQuestion="userQuestion" /> -->
 				<DialogBoxQuestionDialog :questionDialog="questionDialog" />
 			</div>
 		</div>
 		<div class="CMPT-dialogBox_inputArea">
+			<el-button v-if="scrollBtn" type="primary" class="scrollBtn" @click="scrollBottom"> ▶ </el-button>
+
 			<div class="inputArea">
 				<el-button class="icon">
 					<img src="~/public/icon/explain_icon.svg" alt="" />
@@ -30,16 +31,53 @@
 <script setup>
 const { questionDialog } = dialogBox();
 const input = ref("");
+const dialogBoxElement = ref(null);
+const scrollBtn = ref(false);
+let lastScrollTop = 0;
 
 // 使用者輸入訊息(推送)
 const pushMessage = message => {
-	const msg = message.replace(/\n/g, "<br>");
 	const messageObj = {
 		type: 1,
-		content: msg
+		content: message
 	};
 	questionDialog.value.push(messageObj);
 	input.value = "";
+
+	nextTick(() => {
+		scrollBottom();
+	});
+};
+
+// 滾到底部
+const scrollBottom = () => {
+	if (dialogBoxElement.value) {
+		dialogBoxElement.value.scrollTo({
+			top: dialogBoxElement.value.scrollHeight,
+			behavior: "smooth" // 平滑滚动
+		});
+	}
+};
+
+onMounted(() => {
+	// if (dialogBoxElement.value) {
+	// 	console.log(dialogBoxElement.value);
+	// }
+});
+
+const handleScroll = event => {
+	const element = event.target;
+	const currentScrollTop = event.target.scrollTop;
+	// 距離底部的距離：
+	const bottomVal = element.scrollHeight - (element.scrollTop + element.clientHeight);
+	// 向上滾動
+	if (currentScrollTop < lastScrollTop && bottomVal !== 0) {
+		scrollBtn.value = true;
+	} else if (bottomVal === 0) {
+		scrollBtn.value = false;
+	}
+	lastScrollTop = currentScrollTop;
+	// console.log("距離底部的距離：", bottomVal);
 };
 </script>
 
@@ -54,6 +92,7 @@ const pushMessage = message => {
 		width: 100%;
 		flex: 1 1 0%;
 		overflow: auto;
+		position: relative;
 		&::-webkit-scrollbar {
 			width: 5px;
 			z-index: 10;
@@ -68,11 +107,29 @@ const pushMessage = message => {
 			margin: 0 auto;
 		}
 	}
+	.scrollBtn {
+		width: 30px;
+		height: 30px;
+		position: absolute;
+		left: 50%;
+		top: -30px;
+		border-radius: 50%;
+		transform: translate(0%, -50%);
+		background-color: #f7f7f5;
+		border: 1px solid rgba(0, 0, 0, 0.1);
+		span {
+			display: flex;
+			align-items: center;
+			transform: rotate(90deg);
+			color: #2f2f2f;
+		}
+	}
 	&_inputArea {
 		width: 100%;
 		max-width: 769px;
 		margin: 0 auto;
 		text-align: center;
+		position: relative;
 		@include flex(center, space-between, column);
 		.inputArea {
 			width: 100%;

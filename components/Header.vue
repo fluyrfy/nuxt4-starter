@@ -1,12 +1,12 @@
 <template>
 	<div class="defaultLayouts_header">
 		<div class="YG_Pilot">
-			<img src="~/public/YG_Pilot_text.png" alt="YG_Pilot_logo" />
+			<img src="/public/YG_Pilot_text.png" alt="YG_Pilot_logo" />
 		</div>
 
 		<div class="defaultLayouts_header--tool">
 			<el-button>
-				<img src="~/public/icon/group-add.svg" alt="" />
+				<img src="/public/icon/group-add.svg" alt="" />
 				<p>{{ $t("invite") }}</p>
 			</el-button>
 			<el-button>
@@ -14,7 +14,7 @@
 			</el-button>
 			<el-dropdown>
 				<span class="el-dropdown-link">
-					<img src="~/public/icon/userimg.svg" alt="" />
+					<img src="/public/icon/userimg.svg" alt="" />
 				</span>
 			</el-dropdown>
 		</div>

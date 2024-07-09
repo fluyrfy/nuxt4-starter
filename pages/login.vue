@@ -66,6 +66,10 @@ const form = ref({
 			height: 80px;
 			display: block;
 			margin-bottom: 22px;
+			img {
+				width: 100%;
+				height: 100%;
+			}
 		}
 	}
 	.loginForm {

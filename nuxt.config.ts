@@ -3,6 +3,15 @@ export default defineNuxtConfig({
 		typeCheck: true
 	},
 	css: ["element-plus/dist/index.css", "@/assets/scss/all.scss"],
+	vite: {
+		css: {
+			preprocessorOptions: {
+				scss: {
+					additionalData: '@import "assets/scss/config/_mixins.scss";'
+				}
+			}
+		}
+	},
 	modules: ["@element-plus/nuxt", "@nuxtjs/i18n"],
 	devServer: {
 		host: "0.0.0.0",
@@ -55,14 +64,5 @@ export default defineNuxtConfig({
 		}
 	},
 	plugins: ["~/plugins/vh.client.js"],
-	devtools: { enabled: true },
-	vite: {
-		css: {
-			preprocessorOptions: {
-				scss: {
-					additionalData: '@import "assets/scss/config/_mixins.scss";'
-				}
-			}
-		}
-	}
+	devtools: { enabled: true }
 });
