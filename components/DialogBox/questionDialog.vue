@@ -1,0 +1,68 @@
+<template>
+	<div class="dialogBox_questionDialog">
+		<div v-for="(item, index) in questionMsg" :key="index" class="questionDialog">
+			<div v-if="item.type === 0" class="questionDialog_logo">
+				<img src="~/public/logoGIF/logo01.gif" alt="" />
+			</div>
+			<div :class="item.type === 0 ? 'questionDialog_content' : 'questionDialog_content user'">
+				<div class="text-primary" v-html="item.content"></div>
+			</div>
+		</div>
+	</div>
+</template>
+
+<script setup>
+const props = defineProps({
+	questionDialog: {
+		type: Array,
+		required: true
+	}
+});
+
+const questionMsg = ref(props.questionDialog);
+</script>
+
+<style lang="scss">
+.dialogBox_questionDialog {
+	.questionDialog {
+		padding: 18px 0;
+		@include flex(flex-start, flex-start);
+		&_logo {
+			width: 40px;
+			height: 40px;
+			flex-shrink: 0;
+			margin-right: 8px;
+			img {
+				max-width: 100%;
+				max-height: 100%;
+				display: block;
+			}
+		}
+		&_content {
+			width: 100%;
+			.text-primary {
+				width: 100%;
+				font-size: 14px;
+				padding: 10px;
+				color: #2f2f2f;
+				text-align: justify;
+				line-height: 1.5;
+				overflow-wrap: break-word;
+			}
+			p,
+			span {
+				line-height: 1.5;
+			}
+		}
+
+		&_content.user {
+			@include flex(center, flex-end);
+			.text-primary {
+				max-width: 550px;
+				border-radius: 7px;
+				background: #f7f7f5;
+			}
+		}
+	}
+}
+</style>

@@ -2,7 +2,8 @@
 	<div class="CMPT-dialogBox">
 		<div class="CMPT-dialogBox_element">
 			<div class="CMPT-dialogBox_element--body">
-				<p>dialogBox_element--body</p>
+				<!-- <DialogBoxUserDialog :userQuestion="userQuestion" /> -->
+				<DialogBoxQuestionDialog :questionDialog="questionDialog" />
 			</div>
 		</div>
 		<div class="CMPT-dialogBox_inputArea">
@@ -10,8 +11,14 @@
 				<el-button class="icon">
 					<img src="~/public/icon/explain_icon.svg" alt="" />
 				</el-button>
-				<el-input v-model="input" :placeholder="$t('sendMessageTo') + 'YG_Pilot'" />
-				<el-button class="icon">
+				<el-input
+					v-model="input"
+					:autosize="{ minRows: 1, maxRows: 8 }"
+					type="textarea"
+					resize="none"
+					:placeholder="$t('sendMessageTo') + 'YG_Pilot'"
+				/>
+				<el-button class="icon" @click="pushMessage(input)">
 					<img src="~/public/icon/sendOut.svg" alt="" />
 				</el-button>
 			</div>
@@ -21,7 +28,19 @@
 </template>
 
 <script setup>
+const { questionDialog } = dialogBox();
 const input = ref("");
+
+// 使用者輸入訊息(推送)
+const pushMessage = message => {
+	const msg = message.replace(/\n/g, "<br>");
+	const messageObj = {
+		type: 1,
+		content: msg
+	};
+	questionDialog.value.push(messageObj);
+	input.value = "";
+};
 </script>
 
 <style lang="scss">
@@ -29,8 +48,11 @@ const input = ref("");
 	height: 100%;
 	padding: 20px;
 	background: #fcfcfc;
+	overflow: hidden;
+	@include flex(center, flex-start, column);
 	&_element {
-		height: calc(100% - 63px);
+		width: 100%;
+		flex: 1 1 0%;
 		overflow: auto;
 		&::-webkit-scrollbar {
 			width: 5px;
@@ -50,37 +72,41 @@ const input = ref("");
 		width: 100%;
 		max-width: 769px;
 		margin: 0 auto;
-		height: 63px;
 		text-align: center;
 		@include flex(center, space-between, column);
 		.inputArea {
 			width: 100%;
-			@include flex(center);
+			@include flex(flex-end);
 			border-radius: 30px;
-			padding: 0 16px;
+			padding: 6px 16px;
 			background: #f7f7f5;
-			.el-input {
+			.el-textarea {
 				margin: 0 6px;
+				min-height: 36px;
+				@include flex(center);
 				&__inner {
-					height: 36px;
-					line-height: 36px;
-					border: 1px solid transparent;
-				}
-				&__wrapper {
-					border-radius: 0;
-					padding: 0;
+					padding: 8px 0;
+					box-shadow: none;
 					background: transparent;
+					&::-webkit-scrollbar {
+						width: 5px;
+						z-index: 10;
+						background: transparent;
+					}
+					&::-webkit-scrollbar-thumb {
+						background: #c5c5c5af;
+						border-radius: 8px;
+					}
 				}
-			}
-			.el-input__wrapper {
-				box-shadow: none;
 			}
 			.el-button {
+				min-height: 36px;
 				flex-shrink: 0;
 			}
 		}
 		.text {
 			color: #adadad;
+			margin-top: 6px;
 		}
 	}
 }
