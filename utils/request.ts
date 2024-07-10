@@ -7,19 +7,33 @@ interface Params {
 	method: "GET" | "POST";
 	contentType: string | undefined;
 	responseTypeText: "json";
+	auth: boolean;
 }
 
-export async function useCustomApi({ method, url, params, contentType, responseTypeText }: Params) {
+export async function useCustomApi({ method, url, params, contentType, responseTypeText, auth }: Params) {
 	const env = useRuntimeConfig();
+	let userCookie = ref({
+		email: "",
+		token: "",
+		nickname: ""
+	});
+	userCookie = useCookie("user");
 	const requestURL = env.public.API_BASE + url;
-	const headers = {
-		"Content-Type": contentType || "form-data"
-	};
+	const headers: Ref<{ [key: string]: string }> = ref({});
+
+	if (auth && userCookie.value) {
+		headers.value["yuntek-auth"] = userCookie.value.token;
+	}
+
+	if (contentType) {
+		headers.value["Content-Type"] = contentType as string;
+	}
+
 	try {
 		const data = await $fetch(requestURL, {
 			method,
-			headers: method === "POST" ? undefined : headers,
-			body: method === "POST" ? params : undefined,
+			headers: headers.value,
+			body: params,
 			responseType: responseTypeText
 		});
 		return data;

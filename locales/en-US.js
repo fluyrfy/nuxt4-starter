@@ -5,5 +5,6 @@ export default {
 	invite: "Invite",
 	help: "Help",
 	sendMessageTo: "Send message to",
-	nextStep: "Next Step"
+	nextStep: "Next Step",
+	signOut: "Sign out"
 };

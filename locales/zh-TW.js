@@ -5,5 +5,6 @@ export default {
 	invite: "Invite",
 	help: "Help",
 	sendMessageTo: "傳訊息給",
-	nextStep: "下一步"
+	nextStep: "下一步",
+	signOut: "登出"
 };

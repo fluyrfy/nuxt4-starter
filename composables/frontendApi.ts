@@ -10,7 +10,8 @@ export const frontendApi = () => {
 			url: "/account/check_account_exist_and_type",
 			params: formData,
 			contentType: undefined,
-			responseTypeText: "json" as "json"
+			responseTypeText: "json" as "json",
+			auth: false
 		};
 		const res = await useCustomApi(ApiObj);
 		return res;
@@ -26,7 +27,23 @@ export const frontendApi = () => {
 			url: "/account/login",
 			params: formData,
 			contentType: undefined,
-			responseTypeText: "json" as "json"
+			responseTypeText: "json" as "json",
+			auth: false
+		};
+		const res = await useCustomApi(ApiObj);
+		return res;
+	};
+
+	// 登出帳號
+	const account_logout = async () => {
+		const formData = new FormData();
+		const ApiObj = {
+			method: "POST" as "POST",
+			url: "/account/logout",
+			params: formData,
+			contentType: undefined,
+			responseTypeText: "json" as "json",
+			auth: true
 		};
 		const res = await useCustomApi(ApiObj);
 		return res;
@@ -34,6 +51,7 @@ export const frontendApi = () => {
 
 	return {
 		check_account_exist_and_type,
-		account_login
+		account_login,
+		account_logout
 	};
 };

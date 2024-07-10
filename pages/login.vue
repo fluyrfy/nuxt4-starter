@@ -9,18 +9,18 @@
 					<div class="loginForm_bg" :class="{ animated: isAnimating }" />
 					<div class="loginForm_body" :class="{ animated: isAnimating }">
 						<h1>welcome</h1>
-						<el-form ref="loginForm" :model="form" :rules="rules" hide-required-asterisk :show-message="false">
+						<el-form ref="loginForm" :model="form" :rules="rules" hide-required-asterisk :show-message="false" @submit.prevent>
 							<el-form-item :label="$t('username')" prop="username">
-								<el-input v-model="form.username" :placeholder="$t('username')" />
+								<el-input v-model="form.username" :placeholder="$t('username')" @keyup.enter="loginMethod" />
 							</el-form-item>
 							<el-form-item v-if="loginType == 1" :label="$t('password')" prop="password">
-								<el-input v-model="form.password" :placeholder="$t('password')" show-password type="password" />
+								<el-input id="pass-input" v-model="form.password" :placeholder="$t('password')" show-password type="password" />
 							</el-form-item>
 						</el-form>
-						<el-button v-if="!loginType" link class="blue" @click="loginMethod()">
+						<el-button v-if="!loginType" v-loading="subLoading" link class="blue" :disabled="subLoading" @click="loginMethod()">
 							<p>{{ loginBtnText }}</p>
 						</el-button>
-						<el-button v-else link class="blue" @click="onSubmit()">
+						<el-button v-else v-loading="subLoading" link class="blue" :disabled="subLoading" @click="onSubmit()">
 							<p>{{ loginBtnText }}</p>
 						</el-button>
 						<div class="orBoder">
@@ -51,6 +51,7 @@ const loginBtnText = ref(t("nextStep"));
 const isAnimating = ref(false);
 const loginType = ref(null);
 const loginForm = ref(null);
+const subLoading = ref(false);
 
 const form = ref({
 	username: "",
@@ -69,6 +70,7 @@ const loginMethod = async () => {
 		const obj = {
 			username: form.value.username
 		};
+		subLoading.value = true;
 		const res = await check_account_exist_and_type(obj);
 		if (res.code === 200) {
 			loginType.value = res.data.type;
@@ -79,7 +81,13 @@ const loginMethod = async () => {
 				default:
 					break;
 			}
-			console.log(loginType.value);
+			nextTick(() => {
+				const inputElement = document.querySelector("#pass-input");
+				if (inputElement) {
+					inputElement.focus();
+				}
+			});
+			subLoading.value = false;
 		}
 	}
 };
@@ -87,6 +95,7 @@ const loginMethod = async () => {
 // 多種登入方式
 const onSubmit = async () => {
 	const type = loginType.value;
+	subLoading.value = true;
 	if (type === 1) {
 		const valid = await loginForm.value.validate();
 		if (valid) {
@@ -109,6 +118,7 @@ const onSubmit = async () => {
 			}
 		}
 	}
+	subLoading.value = false;
 };
 </script>
 

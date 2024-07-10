@@ -12,6 +12,9 @@
 			<el-button>
 				<p>{{ $t("help") }}</p>
 			</el-button>
+			<el-button @click="signOut">
+				<p>{{ $t("signOut") }}</p>
+			</el-button>
 			<el-dropdown>
 				<span class="el-dropdown-link">
 					<img src="/public/icon/userimg.svg" alt="" />
@@ -22,6 +25,13 @@
 </template>
 
 <script setup>
+const Cookies = useCookie("user");
+// const { account_logout } = frontendApi();
+const signOut = () => {
+	Cookies.value = null;
+	navigateTo("/login");
+	// account_logout();
+};
 </script>
 
 <style lang="scss">
@@ -44,12 +54,26 @@
 			border: 1px solid #d8d8d8;
 			background-color: #f7f7f5;
 			padding: 0 8px;
+			transition: background-color 0.3s ease;
 			img {
 				margin: 0;
 			}
 			p {
 				color: #adadad;
 			}
+			&:hover {
+				background-color: #1b6fee;
+				border-color: #ffffff;
+				p {
+					color: #ffffff;
+				}
+				img {
+					filter: brightness(0) invert(1);
+				}
+			}
+		}
+		.el-button > * {
+			transition: background-color 0.3s ease;
 		}
 		.el-button + .el-button {
 			margin-left: 8px;
