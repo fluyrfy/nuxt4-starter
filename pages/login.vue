@@ -6,24 +6,33 @@
 					<img src="~/public/logoGIF/logo02.gif" alt="" />
 				</div>
 				<div class="loginForm">
-					<h1>welcome</h1>
-					<el-form ref="loginForm" :model="form">
-						<el-form-item :label="$t('username')" prop="username">
-							<el-input v-model="form.username" :placeholder="$t('username')" />
-						</el-form-item>
-					</el-form>
-					<el-button link class="blue">
-						<p>{{ $t("logIn") }}</p>
-					</el-button>
-					<div class="orBoder">
-						<hr />
-						<span>or</span>
-						<hr />
+					<div class="loginForm_bg" :class="{ animated: isAnimating }" />
+					<div class="loginForm_body" :class="{ animated: isAnimating }">
+						<h1>welcome</h1>
+						<el-form ref="loginForm" :model="form">
+							<el-form-item :label="$t('username')" prop="username">
+								<el-input v-model="form.username" :placeholder="$t('username')" />
+							</el-form-item>
+						</el-form>
+						<el-button link class="blue" @click="clickLogin()">
+							<p>{{ $t("logIn") }}</p>
+						</el-button>
+						<div class="orBoder">
+							<hr />
+							<span>or</span>
+							<hr />
+						</div>
+						<!-- <el-button link class="greyBorder">
+							<img src="~/public/icon/Google Icon.svg" alt="" />
+							<p>Login with Google</p>
+						</el-button> -->
+						<el-button link class="greyBorder" @click="setLocale('en')">
+							<p>英文</p>
+						</el-button>
+						<el-button link class="greyBorder" style="margin-top: 10px" @click="setLocale('zh')">
+							<p>中文</p>
+						</el-button>
 					</div>
-					<el-button link class="greyBorder">
-						<img src="~/public/icon/Google Icon.svg" alt="" />
-						<p>Login with Google</p>
-					</el-button>
 				</div>
 			</div>
 		</div>
@@ -34,10 +43,18 @@
 definePageMeta({
 	layout: "login"
 });
-
+const { setLocale } = useI18n();
+const isAnimating = ref(false);
 const form = ref({
 	username: ""
 });
+
+const clickLogin = () => {
+	isAnimating.value = true;
+	setTimeout(() => {
+		navigateTo("/");
+	}, "950");
+};
 </script>
 
 <style lang="scss">
@@ -60,6 +77,7 @@ const form = ref({
 	&_body {
 		height: 100%;
 		display: flex;
+		overflow: visible;
 		@include flex(center, center, column);
 		.logoIcon {
 			width: 80px;
@@ -75,12 +93,69 @@ const form = ref({
 	.loginForm {
 		width: 100%;
 		max-width: 480px;
-		border-radius: 32px;
 		padding: 26px;
-		background-color: $bg-FCFCFC;
 		cursor: default;
+		overflow: visible;
+		position: relative;
+		&_bg {
+			width: 100%;
+			height: 100%;
+			position: absolute;
+			border-radius: 32px;
+			left: 0;
+			top: 0;
+			background-color: $bg-FCFCFC;
+			transform-origin: top left;
+		}
+		&_body {
+			position: relative;
+			z-index: 1;
+			transition: transform 0.3s ease;
+		}
+		.loginForm_bg.animated {
+			animation: zoomBg 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+		}
+		.loginForm_body.animated {
+			animation: zoomBody 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+		}
+
+		@keyframes zoomBody {
+			0% {
+				transform: translate(0%, 0%);
+				opacity: 1;
+			}
+			50% {
+				transform: translate(20px, 20px);
+				opacity: 1;
+			}
+			100% {
+				transform: translate(-80%, -70%);
+				opacity: 0;
+			}
+		}
+		@keyframes zoomBg {
+			0% {
+				opacity: 1;
+				transform: scale(1, 1);
+				-webkit-transform-origin: 0% 0%;
+				transform-origin: 0% 0%;
+			}
+			50% {
+				opacity: 0.8;
+				transform: scale(0.8, 0.8);
+				-webkit-transform-origin: 0% 0%;
+				transform-origin: 0% 0%;
+			}
+			100% {
+				opacity: 1;
+				transform: translate(-90%, -75%) scale(400%, 300%);
+				-webkit-transform-origin: 0% 0%;
+				transform-origin: 0% 0%;
+			}
+		}
+
 		h1 {
-			font-family: $playfair;
+			font-family: $playfair, serif;
 			font-weight: 900;
 			line-height: 130%;
 			line-height: normal;

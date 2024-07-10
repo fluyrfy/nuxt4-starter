@@ -38,7 +38,7 @@ export default defineNuxtConfig({
 	},
 	i18n: {
 		defaultLocale: "zh",
-		strategy: "prefix",
+		strategy: "no_prefix",
 		langDir: "locales/",
 		locales: [
 			{

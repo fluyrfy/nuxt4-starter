@@ -77,7 +77,6 @@ const handleScroll = event => {
 		scrollBtn.value = false;
 	}
 	lastScrollTop = currentScrollTop;
-	// console.log("距離底部的距離：", bottomVal);
 };
 </script>
 
