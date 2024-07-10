@@ -3,7 +3,7 @@ import type { FetchOptions } from "ofetch";
 
 interface Params {
 	url: NitroFetchRequest;
-	params: FormData | FetchOptions<any>;
+	params: FormData | FetchOptions<any> | string | undefined;
 	method: "GET" | "POST";
 	contentType: string | undefined;
 	responseTypeText: "json";
@@ -31,8 +31,8 @@ export async function useCustomApi({ method, url, params, contentType, responseT
 
 	try {
 		const data = await $fetch(requestURL, {
-			method,
 			headers: headers.value,
+			method,
 			body: params,
 			responseType: responseTypeText
 		});

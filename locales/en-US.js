@@ -6,5 +6,7 @@ export default {
 	help: "Help",
 	sendMessageTo: "Send message to",
 	nextStep: "Next Step",
-	signOut: "Sign out"
+	signOut: "Sign out",
+	webauthnLogin: "webauthnLogin",
+	webauthnRegister: "webauthnRegister"
 };

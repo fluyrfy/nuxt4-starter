@@ -49,9 +49,57 @@ export const frontendApi = () => {
 		return res;
 	};
 
+	// 開始WebAuthn註冊
+	const startWebAuthnRegistration = async (obj: { username: string }) => {
+		const formData = new FormData();
+		formData.append("username", obj.username);
+		const ApiObj = {
+			method: "POST" as "POST",
+			url: "/account/webauthn/startRegistration",
+			params: formData,
+			contentType: undefined,
+			responseTypeText: "json" as "json",
+			auth: false
+		};
+		const res = await useCustomApi(ApiObj);
+		return res;
+	};
+
+	const finishWebAuthnLogin = async (obj: { username: string; credential: string }) => {
+		const formData = new FormData();
+		formData.append("username", obj.username);
+		formData.append("username", obj.credential);
+		const ApiObj = {
+			method: "POST" as "POST",
+			url: "/account/webauthn/finishLogin",
+			params: formData,
+			contentType: undefined,
+			responseTypeText: "json" as "json",
+			auth: false
+		};
+		const res = await useCustomApi(ApiObj);
+		return res;
+	};
+
+	const authenticate = async (json: Object) => {
+		const ApiObj = {
+			method: "POST" as "POST",
+			url: "/account/webauthn/authenticate",
+			params: json,
+			contentType: "application/json",
+			responseTypeText: "json" as "json",
+			auth: false
+		};
+		const res = await useCustomApi(ApiObj);
+		return res;
+	};
+
 	return {
 		check_account_exist_and_type,
 		account_login,
-		account_logout
+		account_logout,
+		startWebAuthnRegistration,
+		finishWebAuthnLogin,
+		authenticate
 	};
 };

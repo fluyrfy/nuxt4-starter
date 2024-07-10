@@ -26,11 +26,11 @@
 
 <script setup>
 const Cookies = useCookie("user");
-// const { account_logout } = frontendApi();
+const { account_logout } = frontendApi();
 const signOut = () => {
 	Cookies.value = null;
 	navigateTo("/login");
-	// account_logout();
+	account_logout();
 };
 </script>
 

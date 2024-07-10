@@ -6,5 +6,7 @@ export default {
 	help: "Help",
 	sendMessageTo: "傳訊息給",
 	nextStep: "下一步",
-	signOut: "登出"
+	signOut: "登出",
+	webauthnLogin: "免密碼登入",
+	webauthnRegister: "免密碼註冊"
 };
