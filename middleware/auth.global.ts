@@ -1,10 +1,22 @@
 import { defineNuxtRouteMiddleware } from "nuxt/app";
 export default defineNuxtRouteMiddleware((to, from) => {
-	const isLoggedIn = false;
-	if (to.fullPath !== "/login") {
-		// if (isLoggedIn) {
-		// 	return navigateTo(to.fullPath);
-		// }
-		// return navigateTo("/login")
+	let userCookie = ref({
+		email: "",
+		token: "",
+		nickname: ""
+	});
+	let isLoggedIn = false;
+
+	userCookie = useCookie("user");
+
+	if (userCookie.value && userCookie.value.token) {
+		isLoggedIn = true;
+	} else {
+		isLoggedIn = false;
+	}
+	if (to.fullPath !== "/login" && !isLoggedIn) {
+		return navigateTo("/login");
+	} else if (to.fullPath === "/login" && isLoggedIn) {
+		return navigateTo("/");
 	}
 });

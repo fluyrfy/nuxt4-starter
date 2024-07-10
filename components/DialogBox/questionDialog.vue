@@ -61,6 +61,7 @@ const questionMsg = ref(props.questionDialog);
 		&_content.user {
 			@include flex(center, flex-end);
 			.text-primary {
+				width: auto;
 				max-width: 550px;
 				border-radius: 7px;
 				background: #f7f7f5;

@@ -4,14 +4,21 @@ export default defineNuxtPlugin(() => {
 		document.documentElement.style.setProperty("--vh", `${vh}px`);
 	};
 
-	onMounted(() => {
+	const setup = () => {
+		// 在 setup() 内部注册生命周期钩子和事件监听器
+		onMounted(() => {
+			setVh();
+			window.addEventListener("resize", setVh);
+		});
+
+		onBeforeUnmount(() => {
+			window.removeEventListener("resize", setVh);
+		});
+
 		setVh();
-		window.addEventListener("resize", setVh);
-	});
 
-	onBeforeUnmount(() => {
-		window.removeEventListener("resize", setVh);
-	});
+		return {};
+	};
 
-	setVh();
+	return { setup };
 });

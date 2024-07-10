@@ -18,6 +18,9 @@
 					type="textarea"
 					resize="none"
 					:placeholder="$t('sendMessageTo') + 'YG_Pilot'"
+					@keydown="handleShiftEnter"
+					@keydown.enter.prevent
+					class="textareaElement"
 				/>
 				<el-button class="icon" @click="pushMessage(input)">
 					<img src="~/public/icon/sendOut.svg" alt="" />
@@ -58,13 +61,6 @@ const scrollBottom = () => {
 		});
 	}
 };
-
-onMounted(() => {
-	// if (dialogBoxElement.value) {
-	// 	console.log(dialogBoxElement.value);
-	// }
-});
-
 const handleScroll = event => {
 	const element = event.target;
 	const currentScrollTop = event.target.scrollTop;
@@ -77,6 +73,19 @@ const handleScroll = event => {
 		scrollBtn.value = false;
 	}
 	lastScrollTop = currentScrollTop;
+};
+const handleShiftEnter = event => {
+	if (!event.shiftKey && event.keyCode == 13 && input.value !== "") {
+		pushMessage(input.value);
+	} else if ((event.shiftKey && event.keyCode == 13) || (!event.shiftKey && event.keyCode == 13)) {
+		const textareaElement = document.querySelectorAll(".textareaElement .el-textarea__inner")[0];
+		input.value += "\n";
+		nextTick(() => {
+			textareaElement.scrollTo({
+				top: textareaElement.scrollHeight
+			});
+		});
+	}
 };
 </script>
 

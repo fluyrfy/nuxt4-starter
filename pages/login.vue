@@ -9,28 +9,28 @@
 					<div class="loginForm_bg" :class="{ animated: isAnimating }" />
 					<div class="loginForm_body" :class="{ animated: isAnimating }">
 						<h1>welcome</h1>
-						<el-form ref="loginForm" :model="form">
+						<el-form ref="loginForm" :model="form" :rules="rules" hide-required-asterisk :show-message="false">
 							<el-form-item :label="$t('username')" prop="username">
 								<el-input v-model="form.username" :placeholder="$t('username')" />
 							</el-form-item>
+							<el-form-item v-if="loginType == 1" :label="$t('password')" prop="password">
+								<el-input v-model="form.password" :placeholder="$t('password')" show-password type="password" />
+							</el-form-item>
 						</el-form>
-						<el-button link class="blue" @click="clickLogin()">
-							<p>{{ $t("logIn") }}</p>
+						<el-button v-if="!loginType" link class="blue" @click="loginMethod()">
+							<p>{{ loginBtnText }}</p>
+						</el-button>
+						<el-button v-else link class="blue" @click="onSubmit()">
+							<p>{{ loginBtnText }}</p>
 						</el-button>
 						<div class="orBoder">
 							<hr />
 							<span>or</span>
 							<hr />
 						</div>
-						<!-- <el-button link class="greyBorder">
+						<el-button link class="greyBorder">
 							<img src="~/public/icon/Google Icon.svg" alt="" />
 							<p>Login with Google</p>
-						</el-button> -->
-						<el-button link class="greyBorder" @click="setLocale('en')">
-							<p>英文</p>
-						</el-button>
-						<el-button link class="greyBorder" style="margin-top: 10px" @click="setLocale('zh')">
-							<p>中文</p>
 						</el-button>
 					</div>
 				</div>
@@ -40,20 +40,75 @@
 </template>
 
 <script setup>
+const Cookies = useCookie("user");
+const { t, setLocale } = useI18n();
+const { check_account_exist_and_type, account_login } = frontendApi();
 definePageMeta({
 	layout: "login"
 });
-const { setLocale } = useI18n();
+
+const loginBtnText = ref(t("nextStep"));
 const isAnimating = ref(false);
+const loginType = ref(null);
+const loginForm = ref(null);
+
 const form = ref({
-	username: ""
+	username: "",
+	password: ""
 });
 
-const clickLogin = () => {
-	isAnimating.value = true;
-	setTimeout(() => {
-		navigateTo("/");
-	}, "950");
+const rules = ref({
+	username: [{ required: true, trigger: "blur" }],
+	password: [{ required: true, trigger: "blur" }]
+});
+
+// 登入方式
+const loginMethod = async () => {
+	const valid = await loginForm.value.validate();
+	if (valid) {
+		const obj = {
+			username: form.value.username
+		};
+		const res = await check_account_exist_and_type(obj);
+		if (res.code === 200) {
+			loginType.value = res.data.type;
+			switch (loginType.value) {
+				case 1: // 一般登入
+					loginBtnText.value = t("logIn");
+					break;
+				default:
+					break;
+			}
+			console.log(loginType.value);
+		}
+	}
+};
+
+// 多種登入方式
+const onSubmit = async () => {
+	const type = loginType.value;
+	if (type === 1) {
+		const valid = await loginForm.value.validate();
+		if (valid) {
+			const obj = {
+				username: form.value.username,
+				password: form.value.password
+			};
+			const res = await account_login(obj);
+			if (res.code === 200) {
+				const cookieData = {
+					email: res.data.email,
+					token: res.data.token,
+					nickname: res.data.nickname
+				};
+				Cookies.value = cookieData;
+				isAnimating.value = true;
+				setTimeout(() => {
+					navigateTo("/");
+				}, "950");
+			}
+		}
+	}
 };
 </script>
 
@@ -93,6 +148,7 @@ const clickLogin = () => {
 	.loginForm {
 		width: 100%;
 		max-width: 480px;
+		min-height: 360px;
 		padding: 26px;
 		cursor: default;
 		overflow: visible;
@@ -148,9 +204,10 @@ const clickLogin = () => {
 			}
 			100% {
 				opacity: 1;
-				transform: translate(-90%, -75%) scale(400%, 300%);
+				transform: translate(-90%, -90%) scale(400%, 400%);
 				-webkit-transform-origin: 0% 0%;
 				transform-origin: 0% 0%;
+				border-radius: 16px;
 			}
 		}
 

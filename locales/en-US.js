@@ -3,5 +3,7 @@ export default {
 	password: "Password",
 	logIn: "Log In",
 	invite: "Invite",
-	help: "Help"
+	help: "Help",
+	sendMessageTo: "Send message to",
+	nextStep: "Next Step"
 };
