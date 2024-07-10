@@ -1,6 +1,6 @@
 variables:
   # -----------------------------------專案打包參數-----------------------------------------------
-  BUILD_IMAGE: node:14.18
+  BUILD_IMAGE: reg.yuntek.com.tw/common/node:16.20.2
   PROJECT_DOMAIN: chat-dev.yuntek.com.tw
   PROJECT_PORT: 30116
   #K8S上API專案Development名稱
