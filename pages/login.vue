@@ -290,7 +290,14 @@ const bufferEncode = buffer => {
 								<el-input id="pass-input" v-model="form.password" :placeholder="$t('password')" show-password type="password" />
 							</el-form-item>
 						</el-form>
-						<el-button v-if="loginType == 0 || loginType == 5" v-loading="subLoading" link class="blue" :disabled="subLoading" @click="onSubmit()">
+						<el-button
+							v-if="loginType == 0 || loginType == 5 || loginType == 1"
+							v-loading="subLoading"
+							link
+							class="blue"
+							:disabled="subLoading"
+							@click="onSubmit()"
+						>
 							<p>{{ loginBtnText }}</p>
 						</el-button>
 						<el-button v-else v-loading="subLoading" link class="blue" :disabled="subLoading" @click="loginMethod()">
