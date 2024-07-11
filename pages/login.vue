@@ -1,44 +1,3 @@
-<template>
-	<div class="loginPage">
-		<div class="loginPage_element">
-			<div class="loginPage_body">
-				<div class="logoIcon">
-					<img src="~/public/logoGIF/logo02.gif" alt="" />
-				</div>
-				<div class="loginForm">
-					<div class="loginForm_bg" :class="{ animated: isAnimating }" />
-					<div class="loginForm_body" :class="{ animated: isAnimating }">
-						<h1>welcome</h1>
-						<el-form ref="loginForm" :model="form" :rules="rules" hide-required-asterisk :show-message="false" @submit.prevent>
-							<el-form-item :label="$t('username')" prop="username">
-								<el-input v-model="form.username" :placeholder="$t('username')" @keyup.enter="loginMethod" />
-							</el-form-item>
-							<el-form-item v-if="loginType == 1" :label="$t('password')" prop="password">
-								<el-input id="pass-input" v-model="form.password" :placeholder="$t('password')" show-password type="password" />
-							</el-form-item>
-						</el-form>
-						<el-button v-if="loginType == 0 || loginType == 5" v-loading="subLoading" link class="blue" :disabled="subLoading" @click="onSubmit()">
-							<p>{{ loginBtnText }}</p>
-						</el-button>
-						<el-button v-else v-loading="subLoading" link class="blue" :disabled="subLoading" @click="loginMethod()">
-							<p>{{ loginBtnText }}</p>
-						</el-button>
-						<div class="orBoder">
-							<hr />
-							<span>or</span>
-							<hr />
-						</div>
-						<el-button link class="greyBorder">
-							<img src="~/public/icon/Google Icon.svg" alt="" />
-							<p>Login with Google</p>
-						</el-button>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</template>
-
 <script setup>
 const Cookies = useCookie("user");
 const { t } = useI18n();
@@ -311,6 +270,47 @@ const bufferEncode = buffer => {
 		.replace(/=+$/, "");
 };
 </script>
+
+<template>
+	<div class="loginPage">
+		<div class="loginPage_element">
+			<div class="loginPage_body">
+				<div class="logoIcon">
+					<img src="~/public/logoGIF/logo02.gif" alt="" />
+				</div>
+				<div class="loginForm">
+					<div class="loginForm_bg" :class="{ animated: isAnimating }" />
+					<div class="loginForm_body" :class="{ animated: isAnimating }">
+						<h1>welcome</h1>
+						<el-form ref="loginForm" :model="form" :rules="rules" hide-required-asterisk :show-message="false" @submit.prevent>
+							<el-form-item :label="$t('username')" prop="username">
+								<el-input v-model="form.username" :placeholder="$t('username')" @keyup.enter="loginMethod" />
+							</el-form-item>
+							<el-form-item v-if="loginType == 1" :label="$t('password')" prop="password">
+								<el-input id="pass-input" v-model="form.password" :placeholder="$t('password')" show-password type="password" />
+							</el-form-item>
+						</el-form>
+						<el-button v-if="loginType == 0 || loginType == 5" v-loading="subLoading" link class="blue" :disabled="subLoading" @click="onSubmit()">
+							<p>{{ loginBtnText }}</p>
+						</el-button>
+						<el-button v-else v-loading="subLoading" link class="blue" :disabled="subLoading" @click="loginMethod()">
+							<p>{{ loginBtnText }}</p>
+						</el-button>
+						<div class="orBoder">
+							<hr />
+							<span>or</span>
+							<hr />
+						</div>
+						<el-button link class="greyBorder">
+							<img src="~/public/icon/Google Icon.svg" alt="" />
+							<p>Login with Google</p>
+						</el-button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</template>
 
 <style lang="scss">
 .loginPage {

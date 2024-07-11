@@ -68,7 +68,7 @@ export const frontendApi = () => {
 	const finishWebAuthnLogin = async (obj: { username: string; credential: string }) => {
 		const formData = new FormData();
 		formData.append("username", obj.username);
-		formData.append("username", obj.credential);
+		formData.append("credential", obj.credential);
 		const ApiObj = {
 			method: "POST" as "POST",
 			url: "/account/webauthn/finishLogin",
