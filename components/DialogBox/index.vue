@@ -25,7 +25,7 @@
 				<el-button v-if="!monitorPause" class="icon" @click="pushMessage(input)">
 					<img src="~/public/icon/sendOut.svg" alt="" />
 				</el-button>
-				<el-button v-else class="icon">
+				<el-button v-else class="icon" @click="pauseMessage()">
 					<img src="~/public/icon/pause-circle.svg" alt="" />
 				</el-button>
 			</div>
@@ -82,9 +82,20 @@ const getMonitor_test = async message => {
 		});
 		monitorPause.value = false;
 	} else {
-		console.log(res);
+		// console.log(res);
 		monitorPause.value = false;
 	}
+};
+
+// 暫停訊息
+const pauseMessage = () => {
+	questionDialog.value.forEach(function (item) {
+		if (item.type === 0 && item.loading) {
+			item.content = "";
+			delete item.loading;
+		}
+	});
+	monitorPause.value = false;
 };
 
 // 滾到底部

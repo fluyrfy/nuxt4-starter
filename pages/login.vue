@@ -57,7 +57,6 @@ const loginMethod = async () => {
 			loginType.value = null;
 			subLoading.value = false;
 		}
-		console.log(loginType);
 	}
 };
 

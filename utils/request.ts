@@ -29,8 +29,6 @@ export async function useCustomApi({ method, url, params, contentType, responseT
 		headers.value["Content-Type"] = contentType as string;
 	}
 
-	// console.log("headers", headers.value);
-
 	try {
 		const data = await $fetch(requestURL, {
 			headers: headers.value,
