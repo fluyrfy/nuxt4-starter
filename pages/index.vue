@@ -8,7 +8,7 @@
 				</div>
 
 				<div class="linkToPage">
-					<NuxtLink :to="localePath('/dialogBox')" class="linkToPage_link">
+					<NuxtLink to="/dialogBox" class="linkToPage_link">
 						<img src="~/public/icon/emoji-people.svg" alt="" />
 						<p>前往對話</p>
 					</NuxtLink>

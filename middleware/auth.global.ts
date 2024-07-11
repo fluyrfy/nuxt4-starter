@@ -9,7 +9,13 @@ export default defineNuxtRouteMiddleware((to, from) => {
 
 	userCookie = useCookie("user");
 
-	if (userCookie.value && userCookie.value.token) {
+	if (
+		userCookie.value !== null &&
+		userCookie.value !== undefined &&
+		userCookie.value.token !== null &&
+		userCookie.value.token !== undefined &&
+		userCookie.value.token !== ""
+	) {
 		isLoggedIn = true;
 	} else {
 		isLoggedIn = false;
