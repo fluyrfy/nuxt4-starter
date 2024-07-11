@@ -5,7 +5,7 @@
 				<img src="/public/logoGIF/logo01.gif" alt="" />
 			</div>
 			<div :class="item.type === 0 ? 'questionDialog_content' : 'questionDialog_content user'">
-				<div class="text-primary">{{ item.content }}</div>
+				<div class="text-primary" :class="{ entering: item.loading }">{{ item.content }}</div>
 			</div>
 		</div>
 	</div>
@@ -44,6 +44,7 @@ const questionMsg = ref(props.questionDialog);
 			width: 100%;
 			.text-primary {
 				width: 100%;
+				min-height: 40px;
 				font-size: 14px;
 				padding: 10px;
 				color: #2f2f2f;
@@ -51,6 +52,21 @@ const questionMsg = ref(props.questionDialog);
 				line-height: 1.5;
 				overflow-wrap: break-word;
 				white-space: pre-wrap;
+			}
+			.text-primary.entering {
+				&::after {
+					content: " ";
+					border-left: 1px solid #2f2f2f;
+					animation: blink 0.3s infinite alternate;
+				}
+				@keyframes blink {
+					from {
+						opacity: 1;
+					}
+					to {
+						opacity: 0;
+					}
+				}
 			}
 			p,
 			span {

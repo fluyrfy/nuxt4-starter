@@ -22,8 +22,11 @@
 					@keydown.enter.prevent
 					class="textareaElement"
 				/>
-				<el-button class="icon" @click="pushMessage(input)">
+				<el-button v-if="!monitorPause" class="icon" @click="pushMessage(input)">
 					<img src="~/public/icon/sendOut.svg" alt="" />
+				</el-button>
+				<el-button v-else class="icon">
+					<img src="~/public/icon/pause-circle.svg" alt="" />
 				</el-button>
 			</div>
 			<span class="text">YGpilot 可能會提供不準確的資訊。請查核重要資訊。</span>
@@ -32,10 +35,12 @@
 </template>
 
 <script setup>
+const { monitor_test } = frontendApi();
 const { questionDialog } = dialogBox();
 const input = ref("");
 const dialogBoxElement = ref(null);
 const scrollBtn = ref(false);
+const monitorPause = ref(false);
 let lastScrollTop = 0;
 
 // 使用者輸入訊息(推送)
@@ -46,10 +51,40 @@ const pushMessage = message => {
 	};
 	questionDialog.value.push(messageObj);
 	input.value = "";
-
 	nextTick(() => {
 		scrollBottom();
 	});
+	getMonitor_test(message);
+};
+
+const getMonitor_test = async message => {
+	const msg = message;
+	monitorPause.value = true;
+	const monitor = {
+		type: 0,
+		content: "",
+		loading: true
+	};
+	questionDialog.value.push(monitor);
+	nextTick(() => {
+		scrollBottom();
+	});
+	const res = await monitor_test(msg);
+	if (res.code === 200) {
+		questionDialog.value.forEach(function (item) {
+			if (item.type === 0 && item.loading) {
+				item.content = res.message;
+				delete item.loading;
+			}
+		});
+		nextTick(() => {
+			scrollBottom();
+		});
+		monitorPause.value = false;
+	} else {
+		console.log(res);
+		monitorPause.value = false;
+	}
 };
 
 // 滾到底部
@@ -75,7 +110,7 @@ const handleScroll = event => {
 	lastScrollTop = currentScrollTop;
 };
 const handleShiftEnter = event => {
-	if (!event.shiftKey && event.keyCode == 13 && input.value !== "") {
+	if (!event.shiftKey && event.keyCode == 13 && input.value !== "" && !monitorPause.value) {
 		pushMessage(input.value);
 	} else if ((event.shiftKey && event.keyCode == 13) || (!event.shiftKey && event.keyCode == 13)) {
 		const textareaElement = document.querySelectorAll(".textareaElement .el-textarea__inner")[0];

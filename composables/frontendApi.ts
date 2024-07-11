@@ -94,12 +94,29 @@ export const frontendApi = () => {
 		return res;
 	};
 
+	// (測試) 取得回應
+	const monitor_test = async (message: string) => {
+		const formData = new FormData();
+		formData.append("message", message);
+		const ApiObj = {
+			method: "POST" as "POST",
+			url: "/monitor/test",
+			params: formData,
+			contentType: undefined,
+			responseTypeText: "json" as "json",
+			auth: true
+		};
+		const res = await useCustomApi(ApiObj);
+		return res;
+	};
+
 	return {
 		check_account_exist_and_type,
 		account_login,
 		account_logout,
 		startWebAuthnRegistration,
 		finishWebAuthnLogin,
-		authenticate
+		authenticate,
+		monitor_test
 	};
 };

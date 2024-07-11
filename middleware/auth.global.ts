@@ -8,7 +8,6 @@ export default defineNuxtRouteMiddleware((to, from) => {
 	let isLoggedIn = false;
 
 	userCookie = useCookie("user");
-	console.log("userCookie", userCookie.value);
 	if (
 		userCookie.value !== null &&
 		userCookie.value !== undefined &&
