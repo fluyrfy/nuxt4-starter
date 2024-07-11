@@ -94,6 +94,8 @@ const loginMethod = async () => {
 				}
 			});
 			subLoading.value = false;
+		} else {
+			subLoading.value = false;
 		}
 	}
 };
@@ -122,164 +124,179 @@ const onSubmit = async () => {
 				setTimeout(() => {
 					navigateTo("/");
 				}, "950");
+				subLoading.value = false;
+			} else {
+				// 登入錯誤
+				console.error("登入錯誤", res.message);
+				subLoading.value = false;
 			}
+		} else {
+			subLoading.value = false;
 		}
 	} else if (type === 5 || 0) {
 		// 免密碼登入/免密碼註冊
 		startWebAuthnProcess();
 	}
 	subLoading.value = false;
+};
 
-	// 免密碼登入/免密碼註冊
-	const startWebAuthnProcess = async () => {
-		try {
-			const { username } = form.value;
-			const res = await startWebAuthnRegistration({
-				username,
-				displayName: username
-			});
+// 免密碼登入/免密碼註冊
+const startWebAuthnProcess = async () => {
+	try {
+		const { username } = form.value;
+		const res = await startWebAuthnRegistration({
+			username,
+			displayName: username
+		});
 
-			let options = res.data;
-			if (options == undefined) {
-				// 確認是登入流程
-				options = JSON.parse(res.message);
-				const publicKey = {
-					...options.publicKey,
-					challenge: bufferDecode(options.publicKey.challenge),
-					allowCredentials: options.publicKey.allowCredentials.map(cred => ({
-						...cred,
-						id: bufferDecode(cred.id)
-					}))
-				};
-				const credential = await navigator.credentials.get({ publicKey });
-				if (credential) {
-					const credentialJson = {
-						id: credential.id,
-						rawId: bufferEncode(credential.rawId),
-						type: credential.type,
-						response: {
-							authenticatorData: bufferEncode(credential.response.authenticatorData),
-							clientDataJSON: bufferEncode(credential.response.clientDataJSON),
-							signature: bufferEncode(credential.response.signature),
-							userHandle: credential.response.userHandle ? bufferEncode(credential.response.userHandle) : null
-						},
-						clientExtensionResults: credential.getClientExtensionResults() || {} // 确保这个字段始终存在
-					};
+		let options = res.data;
 
-					const finishResponse = await finishWebAuthnLogin({
-						username,
-						credential: JSON.stringify(credentialJson)
-					});
+		if (options == undefined) {
+			// 確認是登入流程
+			options = JSON.parse(res.message);
+			const publicKey = {
+				...options.publicKey,
+				challenge: bufferDecode(options.publicKey.challenge),
+				allowCredentials: options.publicKey.allowCredentials.map(cred => ({
+					...cred,
+					id: bufferDecode(cred.id)
+				}))
+			};
 
-					if (finishResponse.code == 200) {
-						const cookieData = {
-							email: finishResponse.data.email,
-							token: finishResponse.data.token,
-							nickname: finishResponse.data.nickname
-						};
-						Cookies.value = cookieData;
-						isAnimating.value = true;
-						setTimeout(() => {
-							navigateTo("/");
-						}, "950");
-					} else {
-						// 登入錯誤
-						console.error("登入錯誤", finishResponse.message);
-					}
-				}
-			} else {
-				// 確認是註冊流程
-				const options = res.data;
-				const publicKey = {
-					...options,
-					challenge: Uint8Array.from(atob(options.challenge.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)),
-					user: {
-						...options.user,
-						id: Uint8Array.from(atob(options.user.id.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+			if (!navigator.credentials || !navigator.credentials.get) {
+				subLoading.value = false;
+				throw new Error("Web Authentication API 不支持在此浏览器上运行。");
+			}
+
+			const credential = await navigator.credentials.get({ publicKey });
+			console.log("options", credential);
+			if (credential) {
+				const credentialJson = {
+					id: credential.id,
+					rawId: bufferEncode(credential.rawId),
+					type: credential.type,
+					response: {
+						authenticatorData: bufferEncode(credential.response.authenticatorData),
+						clientDataJSON: bufferEncode(credential.response.clientDataJSON),
+						signature: bufferEncode(credential.response.signature),
+						userHandle: credential.response.userHandle ? bufferEncode(credential.response.userHandle) : null
 					},
-					excludeCredentials: Array.isArray(options.excludeCredentials)
-						? options.excludeCredentials.map(cred => ({
-								...cred,
-								id: Uint8Array.from(atob(cred.id.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
-						  }))
-						: [],
-					extensions:
-						options.extensions && Object.keys(options.extensions).length > 0
-							? {
-									...options.extensions,
-									appidExclude:
-										options.extensions.appidExclude && options.extensions.appidExclude.present
-											? Uint8Array.from(atob(options.extensions.appidExclude.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
-											: undefined
-							  }
-							: {}
+					clientExtensionResults: credential.getClientExtensionResults() || {} // 确保这个字段始终存在
 				};
 
-				const credential = await navigator.credentials.create({ publicKey });
+				const finishResponse = await finishWebAuthnLogin({
+					username,
+					credential: JSON.stringify(credentialJson)
+				});
 
-				if (credential) {
-					const rawIdBase64Url = btoa(String.fromCharCode.apply(null, new Uint8Array(credential.rawId)))
-						.replace(/\+/g, "-")
-						.replace(/\//g, "_")
-						.replace(/=+$/, "");
-					const attestationObjectBase64Url = btoa(String.fromCharCode.apply(null, new Uint8Array(credential.response.attestationObject)))
-						.replace(/\+/g, "-")
-						.replace(/\//g, "_")
-						.replace(/=+$/, "");
-					const clientDataJSONBase64Url = btoa(String.fromCharCode.apply(null, new Uint8Array(credential.response.clientDataJSON)))
-						.replace(/\+/g, "-")
-						.replace(/\//g, "_")
-						.replace(/=+$/, "");
-
-					const response = {
-						id: credential.id,
-						rawId: rawIdBase64Url,
-						type: credential.type,
-						response: {
-							attestationObject: attestationObjectBase64Url,
-							clientDataJSON: clientDataJSONBase64Url
-						},
-						clientExtensionResults: credential.getClientExtensionResults() || {}
+				if (finishResponse.code == 200) {
+					const cookieData = {
+						email: finishResponse.data.email,
+						token: finishResponse.data.token,
+						nickname: finishResponse.data.nickname
 					};
-
-					const obj = {
-						username,
-						displayName: username,
-						credential: JSON.stringify(response)
-					};
-
-					const finishResponse = await authenticate(obj);
-					if (finishResponse.code == 200) {
-						const cookieData = {
-							email: finishResponse.data.email,
-							token: finishResponse.data.token,
-							nickname: finishResponse.data.nickname
-						};
-						Cookies.value = cookieData;
-						isAnimating.value = true;
-						setTimeout(() => {
-							navigateTo("/");
-						}, "950");
-					} else {
-						console.error("登入錯誤", finishResponse.message);
-					}
+					Cookies.value = cookieData;
+					isAnimating.value = true;
+					setTimeout(() => {
+						navigateTo("/");
+					}, "950");
+				} else {
+					// 登入錯誤
+					console.error("登入錯誤", finishResponse.message);
 				}
 			}
-		} catch (error) {
-			console.error("Error during authentication:", error);
+		} else {
+			// 確認是註冊流程
+			const options = res.data;
+			const publicKey = {
+				...options,
+				challenge: Uint8Array.from(atob(options.challenge.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)),
+				user: {
+					...options.user,
+					id: Uint8Array.from(atob(options.user.id.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+				},
+				excludeCredentials: Array.isArray(options.excludeCredentials)
+					? options.excludeCredentials.map(cred => ({
+							...cred,
+							id: Uint8Array.from(atob(cred.id.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+					  }))
+					: [],
+				extensions:
+					options.extensions && Object.keys(options.extensions).length > 0
+						? {
+								...options.extensions,
+								appidExclude:
+									options.extensions.appidExclude && options.extensions.appidExclude.present
+										? Uint8Array.from(atob(options.extensions.appidExclude.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+										: undefined
+						  }
+						: {}
+			};
+
+			const credential = await navigator.credentials.create({ publicKey });
+
+			if (credential) {
+				const rawIdBase64Url = btoa(String.fromCharCode.apply(null, new Uint8Array(credential.rawId)))
+					.replace(/\+/g, "-")
+					.replace(/\//g, "_")
+					.replace(/=+$/, "");
+				const attestationObjectBase64Url = btoa(String.fromCharCode.apply(null, new Uint8Array(credential.response.attestationObject)))
+					.replace(/\+/g, "-")
+					.replace(/\//g, "_")
+					.replace(/=+$/, "");
+				const clientDataJSONBase64Url = btoa(String.fromCharCode.apply(null, new Uint8Array(credential.response.clientDataJSON)))
+					.replace(/\+/g, "-")
+					.replace(/\//g, "_")
+					.replace(/=+$/, "");
+
+				const response = {
+					id: credential.id,
+					rawId: rawIdBase64Url,
+					type: credential.type,
+					response: {
+						attestationObject: attestationObjectBase64Url,
+						clientDataJSON: clientDataJSONBase64Url
+					},
+					clientExtensionResults: credential.getClientExtensionResults() || {}
+				};
+
+				const obj = {
+					username,
+					displayName: username,
+					credential: JSON.stringify(response)
+				};
+
+				const finishResponse = await authenticate(obj);
+				if (finishResponse.code == 200) {
+					const cookieData = {
+						email: finishResponse.data.email,
+						token: finishResponse.data.token,
+						nickname: finishResponse.data.nickname
+					};
+					Cookies.value = cookieData;
+					isAnimating.value = true;
+					setTimeout(() => {
+						navigateTo("/");
+					}, "950");
+				} else {
+					console.error("登入錯誤", finishResponse.message);
+				}
+			}
 		}
-	};
+	} catch (error) {
+		console.error("Error during authentication:", error);
+	}
+};
 
-	const bufferDecode = buffer => {
-		return Uint8Array.from(atob(buffer.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-	};
+const bufferDecode = buffer => {
+	return Uint8Array.from(atob(buffer.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+};
 
-	const bufferEncode = buffer => {
-		return btoa(String.fromCharCode.apply(null, new Uint8Array(buffer)))
-			.replace(/\+/g, "-")
-			.replace(/\//g, "_")
-			.replace(/=+$/, "");
-	};
+const bufferEncode = buffer => {
+	return btoa(String.fromCharCode.apply(null, new Uint8Array(buffer)))
+		.replace(/\+/g, "-")
+		.replace(/\//g, "_")
+		.replace(/=+$/, "");
 };
 </script>
 
