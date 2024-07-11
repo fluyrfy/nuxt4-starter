@@ -169,7 +169,7 @@ const startWebAuthnProcess = async () => {
 			}
 
 			const credential = await navigator.credentials.get({ publicKey });
-			console.log("options", credential);
+
 			if (credential) {
 				const credentialJson = {
 					id: credential.id,
@@ -200,8 +200,10 @@ const startWebAuthnProcess = async () => {
 					setTimeout(() => {
 						navigateTo("/");
 					}, "950");
+					subLoading.value = false;
 				} else {
 					// 登入錯誤
+					subLoading.value = false;
 					console.error("登入錯誤", finishResponse.message);
 				}
 			}
@@ -232,6 +234,11 @@ const startWebAuthnProcess = async () => {
 						  }
 						: {}
 			};
+
+			if (!navigator.credentials || !navigator.credentials.get) {
+				subLoading.value = false;
+				throw new Error("Web Authentication API 不支持在此浏览器上运行。");
+			}
 
 			const credential = await navigator.credentials.create({ publicKey });
 
@@ -278,12 +285,15 @@ const startWebAuthnProcess = async () => {
 					setTimeout(() => {
 						navigateTo("/");
 					}, "950");
+					subLoading.value = false;
 				} else {
+					subLoading.value = false;
 					console.error("登入錯誤", finishResponse.message);
 				}
 			}
 		}
 	} catch (error) {
+		subLoading.value = false;
 		console.error("Error during authentication:", error);
 	}
 };
