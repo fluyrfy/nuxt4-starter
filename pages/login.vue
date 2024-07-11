@@ -17,10 +17,10 @@
 								<el-input id="pass-input" v-model="form.password" :placeholder="$t('password')" show-password type="password" />
 							</el-form-item>
 						</el-form>
-						<el-button v-if="!loginType" v-loading="subLoading" link class="blue" :disabled="subLoading" @click="loginMethod()">
+						<el-button v-if="loginType == 0 || loginType == 5" v-loading="subLoading" link class="blue" :disabled="subLoading" @click="onSubmit()">
 							<p>{{ loginBtnText }}</p>
 						</el-button>
-						<el-button v-else v-loading="subLoading" link class="blue" :disabled="subLoading" @click="onSubmit()">
+						<el-button v-else v-loading="subLoading" link class="blue" :disabled="subLoading" @click="loginMethod()">
 							<p>{{ loginBtnText }}</p>
 						</el-button>
 						<div class="orBoder">
@@ -41,7 +41,7 @@
 
 <script setup>
 const Cookies = useCookie("user");
-const { t, setLocale } = useI18n();
+const { t } = useI18n();
 const { check_account_exist_and_type, account_login, startWebAuthnRegistration, finishWebAuthnLogin, authenticate } = frontendApi();
 definePageMeta({
 	layout: "login"
@@ -95,8 +95,10 @@ const loginMethod = async () => {
 			});
 			subLoading.value = false;
 		} else {
+			loginType.value = null;
 			subLoading.value = false;
 		}
+		console.log(loginType);
 	}
 };
 
@@ -133,7 +135,7 @@ const onSubmit = async () => {
 		} else {
 			subLoading.value = false;
 		}
-	} else if (type === 5 || 0) {
+	} else if (type === 5 || type === 0) {
 		// 免密碼登入/免密碼註冊
 		startWebAuthnProcess();
 	}
