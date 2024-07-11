@@ -2,7 +2,7 @@ export default defineNuxtConfig({
 	typescript: {
 		typeCheck: true
 	},
-	css: ["element-plus/dist/index.css", "@/assets/scss/all.scss", "@/assets/scss/config/config.scss"],
+	css: ["@/assets/scss/all.scss", "@/assets/scss/config/config.scss", "element-plus/dist/index.css"],
 	vite: {
 		css: {
 			preprocessorOptions: {

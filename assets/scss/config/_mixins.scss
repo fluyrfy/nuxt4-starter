@@ -11,30 +11,6 @@ $bg-BCBCBC: #bcbcbc;
 $bg-F7F7F5: #f7f7f5;
 
 $p: 14px;
-h1 {
-	font-size: 36px;
-}
-h2 {
-	font-size: 26px;
-}
-h3 {
-	font-size: 24px;
-}
-h4 {
-	font-size: 20px;
-}
-h5 {
-	font-size: 16px;
-}
-h6 {
-	font-size: 14px;
-}
-p {
-	font-size: 14px;
-}
-span {
-	font-size: 12px;
-}
 
 // flex
 @mixin flex($align: center, $justify: center, $direction: row) {
@@ -42,30 +18,4 @@ span {
 	align-items: $align;
 	justify-content: $justify;
 	flex-direction: $direction;
-}
-
-// button
-.el-button {
-	width: 100%;
-	padding: 0;
-	border: 0;
-	span {
-		@include flex(center, center, row);
-	}
-}
-.el-button + .el-button {
-	margin: 0;
-}
-
-// iconButton
-.el-button.icon {
-	width: 26px;
-	height: 26px;
-	display: block;
-	background-color: transparent;
-	img {
-		margin: 0;
-		max-width: 100%;
-		max-height: 100%;
-	}
 }
