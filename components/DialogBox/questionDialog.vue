@@ -5,7 +5,10 @@
 				<img src="/public/logoGIF/logo01.gif" alt="" />
 			</div>
 			<div :class="item.type === 0 ? 'questionDialog_content' : 'questionDialog_content user'">
-				<div class="text-primary" :class="{ entering: item.loading }">{{ item.content }}</div>
+				<div v-if="item.type === 0" class="text-primary" :class="{ entering: item.loading, animation: item.type === 0 && !item.loading }">
+					<div v-html="item.content"></div>
+				</div>
+				<div v-else class="text-primary">{{ item.content }}</div>
 			</div>
 		</div>
 	</div>
@@ -57,14 +60,26 @@ const questionMsg = ref(props.questionDialog);
 				&::after {
 					content: " ";
 					border-left: 1px solid #2f2f2f;
-					animation: blink 0.3s infinite alternate;
+					animation: blink 1s steps(23) infinite;
 				}
 				@keyframes blink {
 					from {
-						opacity: 1;
+						border-left: solid 1px #2f2f2f;
 					}
 					to {
+						border-left: 0;
+					}
+				}
+			}
+			.text-primary.animation {
+				animation: fadeIn 0.6s ease forwards;
+				opacity: 0;
+				@keyframes fadeIn {
+					0% {
 						opacity: 0;
+					}
+					100% {
+						opacity: 1;
 					}
 				}
 			}
