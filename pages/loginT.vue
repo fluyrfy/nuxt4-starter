@@ -11,7 +11,7 @@
 						<h1>welcome</h1>
 						<el-form ref="loginForm" :model="form" :rules="rules" hide-required-asterisk :show-message="false" @submit.prevent>
 							<el-form-item :label="$t('username')" prop="username">
-								<el-input v-model="form.username" :placeholder="$t('username')" @keyup.enter="loginMethod" />
+								<el-input v-model="form.username" :placeholder="$t('username')" @keyup.enter="loginMethod(loginForm)" />
 							</el-form-item>
 							<el-form-item v-if="loginType == 1" :label="$t('password')" prop="password">
 								<el-input id="pass-input" v-model="form.password" :placeholder="$t('password')" show-password type="password" />
