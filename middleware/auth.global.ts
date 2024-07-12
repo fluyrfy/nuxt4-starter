@@ -19,7 +19,7 @@ export default defineNuxtRouteMiddleware((to, from) => {
 	} else {
 		isLoggedIn = false;
 	}
-	if (to.fullPath !== "/login" && !isLoggedIn) {
+	if (to.fullPath !== "/login" && to.fullPath !== "/loginT" && !isLoggedIn) {
 		return navigateTo("/login");
 	} else if (to.fullPath === "/login" && isLoggedIn) {
 		return navigateTo("/");
