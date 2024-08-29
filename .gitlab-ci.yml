@@ -117,6 +117,14 @@ stages:
   fi
   sed -i "s|{COMMIT_HASH}|$CI_COMMIT_SHA|g" ./deploy-files/nginx-api.conf
   sed -i "s|{CommitTime}|$(git show -s --format=%ct $CI_COMMIT_SHA)|g" ./deploy-files/nginx-api.conf
+  FILES=(".env" ".env.develop" ".env.stage" ".env.prod")
+  for FILE in "${FILES[@]}"
+  do
+    if [ -f "$FILE" ]; then
+      sed -i "s|version_hash|$CI_COMMIT_SHA|g" "$FILE"
+      sed -i "s|version_time|$(git show -s --format=%ct $CI_COMMIT_SHA)|g" "$FILE"
+    fi
+  done
   if [ "$INTERNAL_ACCESS" == 1 ]; then
   sed -i "s|{INTERNAL_ALLOW_IP}|$INTERNAL_ALLOW_IP|g" ./deploy-files/nginx-api.conf
   else
