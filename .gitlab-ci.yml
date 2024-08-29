@@ -121,8 +121,8 @@ stages:
   for FILE in "${FILES[@]}"
   do
     if [ -f "$FILE" ]; then
-      sed -i "s|version_hash|$CI_COMMIT_SHA|g" "$FILE"
-      sed -i "s|version_time|$(git show -s --format=%ct $CI_COMMIT_SHA)|g" "$FILE"
+      sed -i "s|version_hash_modify|$CI_COMMIT_SHA|g" "$FILE"
+      sed -i "s|version_time_modify|$(git show -s --format=%ct $CI_COMMIT_SHA)|g" "$FILE"
     fi
   done
   if [ "$INTERNAL_ACCESS" == 1 ]; then
