@@ -68,6 +68,9 @@ const pushMessage = question => {
 			content: ""
 		};
 		questionDialog.value.push(resObj);
+		nextTick(() => {
+			scrollBottom();
+		});
 	};
 	websocket.onmessage = function (event) {
 		const data = JSON.parse(event.data);
