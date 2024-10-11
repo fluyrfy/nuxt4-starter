@@ -1,40 +1,43 @@
 <template>
-	<div class="CMPT-dialogBox">
-		<div ref="dialogBoxElement" class="CMPT-dialogBox_element" @scroll="handleScroll">
-			<div class="CMPT-dialogBox_element--body">
-				<DialogBoxQuestionDialog :questionDialog="questionDialog" />
+	<client-only>
+		<div class="CMPT-dialogBox">
+			<div ref="dialogBoxElement" class="CMPT-dialogBox_element" @scroll="handleScroll">
+				<div class="CMPT-dialogBox_element--body">
+					<DialogBoxQuestionDialog :questionDialog="questionDialog" />
+				</div>
 			</div>
-		</div>
-		<div class="CMPT-dialogBox_inputArea">
-			<el-button v-if="scrollBtn" type="primary" class="scrollBtn" @click="scrollBottom"> ▶ </el-button>
+			<div class="CMPT-dialogBox_inputArea">
+				<el-button v-if="scrollBtn" type="primary" class="scrollBtn" @click="scrollBottom"> ▶ </el-button>
 
-			<div class="inputArea">
-				<el-button class="icon">
-					<img src="~/public/icon/explain_icon.svg" alt="" />
-				</el-button>
-				<el-input
-					v-model="input"
-					:autosize="{ minRows: 1, maxRows: 8 }"
-					type="textarea"
-					resize="none"
-					:placeholder="$t('sendMessageTo') + 'YG_Pilot'"
-					@keydown="handleShiftEnter"
-					@keydown.enter.prevent
-					class="textareaElement"
-				/>
-				<el-button v-if="!monitorPause" class="icon" @click="pushMessage(input)">
-					<img src="~/public/icon/sendOut.svg" alt="" />
-				</el-button>
-				<el-button v-else class="icon" @click="pauseMessage()">
-					<img src="~/public/icon/pause-circle.svg" alt="" />
-				</el-button>
+				<div class="inputArea">
+					<el-button class="icon">
+						<img src="~/public/icon/explain_icon.svg" alt="" />
+					</el-button>
+					<el-input
+						v-model="input"
+						:autosize="{ minRows: 1, maxRows: 8 }"
+						type="textarea"
+						resize="none"
+						:placeholder="$t('sendMessageTo') + 'YG_Pilot'"
+						@keydown="handleShiftEnter"
+						@keydown.enter.prevent
+						class="textareaElement"
+					/>
+					<el-button v-if="!monitorPause" class="icon" @click="pushMessage(input)">
+						<img src="~/public/icon/sendOut.svg" alt="" />
+					</el-button>
+					<el-button v-else class="icon" @click="pauseMessage()">
+						<img src="~/public/icon/pause-circle.svg" alt="" />
+					</el-button>
+				</div>
+				<span class="text">YGpilot 可能會提供不準確的資訊。請查核重要資訊。</span>
 			</div>
-			<span class="text">YGpilot 可能會提供不準確的資訊。請查核重要資訊。</span>
 		</div>
-	</div>
+	</client-only>
 </template>
 
 <script setup>
+import { v4 as uuidv4 } from "uuid";
 const { monitor_test } = frontendApi();
 const { questionDialog } = dialogBox();
 const input = ref("");
@@ -43,6 +46,7 @@ const scrollBtn = ref(false);
 const monitorPause = ref(false);
 const messages = ref([]);
 let lastScrollTop = 0;
+const config = useRuntimeConfig();
 
 // 使用者輸入訊息(推送)
 const pushMessage = question => {
@@ -56,8 +60,9 @@ const pushMessage = question => {
 	input.value = "";
 	scrollBottom();
 
-	const timestamp = Date.now();
-	const websocket = new WebSocket(`ws://localhost:18187/${timestamp}`);
+	// const uuid = Date.now();
+	const uuid = uuidv4();
+	const websocket = new WebSocket(`${config.public.wsUrl}/${uuid}`);
 	websocket.onopen = () => {
 		const message = {
 			question

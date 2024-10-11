@@ -60,7 +60,8 @@ export default defineNuxtConfig({
 	},
 	runtimeConfig: {
 		public: {
-			API_BASE: process.env.API_BASE
+			API_BASE: process.env.API_BASE,
+			wsUrl: process.env.WS_URL || "ws://localhost:18187"
 		}
 	},
 	plugins: ["~/plugins/vh.client.js"],
