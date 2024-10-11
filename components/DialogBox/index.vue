@@ -41,20 +41,51 @@ const input = ref("");
 const dialogBoxElement = ref(null);
 const scrollBtn = ref(false);
 const monitorPause = ref(false);
+const messages = ref([]);
 let lastScrollTop = 0;
 
 // 使用者輸入訊息(推送)
-const pushMessage = message => {
+const pushMessage = question => {
+	// console.log(question);
+
 	const messageObj = {
 		type: 1,
-		content: message
+		content: question
 	};
 	questionDialog.value.push(messageObj);
 	input.value = "";
+	scrollBottom();
+
+	const timestamp = Date.now();
+	const websocket = new WebSocket(`ws://localhost:18187/${timestamp}`);
+	websocket.onopen = () => {
+		const message = {
+			question
+		};
+		websocket.send(JSON.stringify(message));
+		const resObj = {
+			type: 0,
+			content: ""
+		};
+		questionDialog.value.push(resObj);
+	};
+	websocket.onmessage = function (event) {
+		const data = JSON.parse(event.data);
+		if (data.answer) {
+			// messages.value.push(data.answer);
+			// questionDialog.value[questionDialog.value.length - 1].content.push(data.answer);
+			questionDialog.value[questionDialog.value.length - 1].content += data.answer;
+			scrollBottom();
+		}
+	};
+	websocket.onclose = function () {
+		// console.log("WebSocket connection closed");
+		// console.log(questionDialog.value[questionDialog.value.length - 1].content);
+	};
 	nextTick(() => {
 		scrollBottom();
 	});
-	getMonitor_test(message);
+	// getMonitor_test(message);
 };
 
 const getMonitor_test = async message => {

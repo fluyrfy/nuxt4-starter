@@ -5,8 +5,14 @@
 				<img src="/public/logoGIF/logo01.gif" alt="" />
 			</div>
 			<div :class="item.type === 0 ? 'questionDialog_content' : 'questionDialog_content user'">
-				<div v-if="item.type === 0" class="text-primary" :class="{ entering: item.loading, animation: item.type === 0 && !item.loading }">
-					<div v-html="item.content"></div>
+				<div
+					v-if="item.type === 0"
+					class="text-primary markdown-body"
+					:class="{ entering: item.loading, animation: item.type === 0 && !item.loading }"
+				>
+					<Markdown v-if="item.content.length > 0" :source="item.content" />
+					<DialogBoxLoading v-else />
+					<!-- <template v-for="(msg, index) in item.content">{{ msg }}</template> -->
 				</div>
 				<div v-else class="text-primary">{{ item.content }}</div>
 			</div>
@@ -15,6 +21,9 @@
 </template>
 
 <script setup>
+// import "highlight.js/styles/monokai.css";
+import "github-markdown-css/github-markdown-light.css";
+import Markdown from "vue3-markdown-it";
 const props = defineProps({
 	questionDialog: {
 		type: Array,
@@ -55,6 +64,7 @@ const questionMsg = ref(props.questionDialog);
 				line-height: 1.5;
 				overflow-wrap: break-word;
 				white-space: pre-wrap;
+				background-color: transparent;
 			}
 			.text-primary.entering {
 				&::after {
