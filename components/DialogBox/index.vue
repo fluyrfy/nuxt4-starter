@@ -45,6 +45,8 @@ const dialogBoxElement = ref(null);
 const scrollBtn = ref(false);
 const monitorPause = ref(false);
 const messages = ref([]);
+const uuid = ref();
+const socket = ref(null);
 let lastScrollTop = 0;
 const config = useRuntimeConfig();
 
@@ -61,38 +63,34 @@ const pushMessage = question => {
 	scrollBottom();
 
 	// const uuid = Date.now();
-	const uuid = uuidv4();
-	const websocket = new WebSocket(`${config.public.wsUrl}/${uuid}`);
-	websocket.onopen = () => {
-		const message = {
-			question
+	socket.value = new WebSocket(`${config.public.wsUrl}/${uuid.value}`);
+	if (socket.value) {
+		socket.value.onopen = () => {
+			const message = {
+				question
+			};
+			socket.value.send(JSON.stringify(message));
+			const resObj = {
+				type: 0,
+				content: ""
+			};
+			questionDialog.value.push(resObj);
+			nextTick(() => {
+				scrollBottom();
+			});
+
+			socket.value.onmessage = function (event) {
+				const data = JSON.parse(event.data);
+				if (data.answer) {
+					// messages.value.push(data.answer);
+					// questionDialog.value[questionDialog.value.length - 1].content.push(data.answer);
+					questionDialog.value[questionDialog.value.length - 1].content += data.answer;
+					scrollBottom();
+				}
+			};
+			socket.value.onclose = function () {};
 		};
-		websocket.send(JSON.stringify(message));
-		const resObj = {
-			type: 0,
-			content: ""
-		};
-		questionDialog.value.push(resObj);
-		nextTick(() => {
-			scrollBottom();
-		});
-	};
-	websocket.onmessage = function (event) {
-		const data = JSON.parse(event.data);
-		if (data.answer) {
-			// messages.value.push(data.answer);
-			// questionDialog.value[questionDialog.value.length - 1].content.push(data.answer);
-			questionDialog.value[questionDialog.value.length - 1].content += data.answer;
-			scrollBottom();
-		}
-	};
-	websocket.onclose = function () {
-		// console.log("WebSocket connection closed");
-		// console.log(questionDialog.value[questionDialog.value.length - 1].content);
-	};
-	nextTick(() => {
-		scrollBottom();
-	});
+	}
 	// getMonitor_test(message);
 };
 
@@ -172,6 +170,14 @@ const handleShiftEnter = event => {
 		});
 	}
 };
+onMounted(() => {
+	uuid.value = uuidv4();
+
+	window.onbeforeunload = () => {
+		socket.close();
+		console.log("WebSocket connection closed");
+	};
+});
 </script>
 
 <style lang="scss">

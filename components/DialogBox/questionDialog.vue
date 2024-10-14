@@ -11,6 +11,8 @@
 					:class="{ entering: item.loading, animation: item.type === 0 && !item.loading }"
 				>
 					<Markdown v-if="item.content.length > 0" :source="item.content" />
+
+					<!-- loading effect -->
 					<DialogBoxLoading v-else />
 					<!-- <template v-for="(msg, index) in item.content">{{ msg }}</template> -->
 				</div>
