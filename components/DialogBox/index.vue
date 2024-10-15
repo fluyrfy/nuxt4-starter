@@ -210,10 +210,6 @@ onMounted(() => {
 			textareaRef.value.focus();
 		}
 	});
-	window.onbeforeunload = () => {
-		// socket.value.close();
-		// console.log("WebSocket connection closed");
-	};
 });
 </script>
 
