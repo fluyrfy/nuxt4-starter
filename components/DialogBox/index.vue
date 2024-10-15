@@ -14,6 +14,7 @@
 						<img src="~/public/icon/explain_icon.svg" alt="" />
 					</el-button>
 					<el-input
+						ref="textareaRef"
 						v-model="input"
 						:autosize="{ minRows: 1, maxRows: 8 }"
 						type="textarea"
@@ -40,6 +41,7 @@
 import { v4 as uuidv4 } from "uuid";
 const { monitor_test } = frontendApi();
 const { questionDialog } = dialogBox();
+const textareaRef = ref(null);
 const input = ref("");
 const dialogBoxElement = ref(null);
 const scrollBtn = ref(false);
@@ -87,13 +89,44 @@ const pushMessage = question => {
 					questionDialog.value[questionDialog.value.length - 1].content += data.answer;
 					scrollBottom();
 				}
+				if (data.suggested_questions?.length > 0) {
+					console.log(data.suggested_questions);
+
+					showSuggestedQuestions(data.suggested_questions);
+				}
 			};
-			socket.value.onclose = function () {};
+			socket.value.onclose = function () {
+				if (questionDialog.value[questionDialog.value.length - 1].content.length == 0) {
+					alert("發生意外錯誤，請重試");
+					location.reload();
+				}
+			};
 		};
 	}
 	// getMonitor_test(message);
 };
 
+const showSuggestedQuestions = suggestedQuestions => {
+	const messageElements = document.querySelectorAll(".text-primary.markdown-body.animation");
+	const lastMessageElement = messageElements[messageElements.length - 1];
+
+	if (lastMessageElement) {
+		// 創建按鈕區域
+		const suggestionBox = document.createElement("div");
+		suggestionBox.classList.add("suggestion-box");
+		suggestionBox.innerHTML = "您可能還想問: <br /><br />";
+
+		// 為每個推薦問題創建按鈕
+		suggestedQuestions.forEach(question => {
+			const questionButton = document.createElement("button");
+			questionButton.classList.add("el-button", "el-button--primary", "is-plain");
+			questionButton.textContent = question;
+			questionButton.onclick = () => pushMessage(question);
+			suggestionBox.appendChild(questionButton);
+		});
+		lastMessageElement.appendChild(suggestionBox);
+	}
+};
 const getMonitor_test = async message => {
 	const msg = message;
 	monitorPause.value = true;
@@ -172,15 +205,27 @@ const handleShiftEnter = event => {
 };
 onMounted(() => {
 	uuid.value = uuidv4();
-
+	nextTick(() => {
+		if (textareaRef.value) {
+			textareaRef.value.focus();
+		}
+	});
 	window.onbeforeunload = () => {
-		socket.close();
-		console.log("WebSocket connection closed");
+		// socket.value.close();
+		// console.log("WebSocket connection closed");
 	};
 });
 </script>
 
 <style lang="scss">
+.suggestion-box {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	button {
+		width: fit-content;
+	}
+}
 .CMPT-dialogBox {
 	height: 100%;
 	padding: 20px;
