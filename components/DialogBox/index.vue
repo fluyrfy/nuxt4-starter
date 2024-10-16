@@ -114,7 +114,7 @@ const showSuggestedQuestions = suggestedQuestions => {
 		// 創建按鈕區域
 		const suggestionBox = document.createElement("div");
 		suggestionBox.classList.add("suggestion-box");
-		suggestionBox.innerHTML = "您可能還想問: <br /><br />";
+		suggestionBox.innerHTML = "您可能還想問： <br /><br />";
 
 		// 為每個推薦問題創建按鈕
 		suggestedQuestions.forEach(question => {
