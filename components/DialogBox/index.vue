@@ -3,7 +3,7 @@
 		<div class="CMPT-dialogBox">
 			<div ref="dialogBoxElement" class="CMPT-dialogBox_element" @scroll="handleScroll">
 				<div class="CMPT-dialogBox_element--body">
-					<DialogBoxQuestionDialog :questionDialog="questionDialog" />
+					<DialogBoxQuestionDialog :questionDialog="questionDialog" :isLoading="isLoading" />
 				</div>
 			</div>
 			<div class="CMPT-dialogBox_inputArea">
@@ -24,7 +24,7 @@
 						@keydown.enter.prevent
 						class="textareaElement"
 					/>
-					<el-button v-if="!monitorPause" class="icon" @click="pushMessage(input)">
+					<el-button v-if="!isLoading" class="icon" @click="pushMessage(input)">
 						<img src="~/public/icon/sendOut.svg" alt="" />
 					</el-button>
 					<el-button v-else class="icon" @click="pauseMessage()">
@@ -47,6 +47,7 @@ const dialogBoxElement = ref(null);
 const scrollBtn = ref(false);
 const monitorPause = ref(false);
 const messages = ref([]);
+const isLoading = ref(false);
 const uuid = ref();
 const socket = ref(null);
 let lastScrollTop = 0;
@@ -54,8 +55,6 @@ const config = useRuntimeConfig();
 
 // 使用者輸入訊息(推送)
 const pushMessage = question => {
-	// console.log(question);
-
 	const messageObj = {
 		type: 1,
 		content: question
@@ -68,6 +67,7 @@ const pushMessage = question => {
 	socket.value = new WebSocket(`${config.public.wsUrl}/${uuid.value}`);
 	if (socket.value) {
 		socket.value.onopen = () => {
+			isLoading.value = true;
 			const message = {
 				question
 			};
@@ -82,6 +82,7 @@ const pushMessage = question => {
 			});
 
 			socket.value.onmessage = function (event) {
+				isLoading.value = false;
 				const data = JSON.parse(event.data);
 				if (data.answer) {
 					// messages.value.push(data.answer);
@@ -90,9 +91,10 @@ const pushMessage = question => {
 					scrollBottom();
 				}
 				if (data.suggested_questions?.length > 0) {
-					console.log(data.suggested_questions);
-
 					showSuggestedQuestions(data.suggested_questions);
+					nextTick(() => {
+						scrollBottom();
+					});
 				}
 			};
 			socket.value.onclose = function () {
