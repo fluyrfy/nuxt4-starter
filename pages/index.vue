@@ -3,7 +3,7 @@
 		<div class="indexPage_element">
 			<div class="defaultDiv">
 				<div class="dialogue_logo">
-					<img src="~/public/logoGIF/logo01.gif" alt="dialogue_logo" />
+					<img src="/logoGIF/opening.gif" alt="dialogue_logo" />
 					<img src="~/public/logoGIF/dialogue_logo--ellipse 81.svg" alt="" />
 				</div>
 
@@ -21,8 +21,7 @@
 	</div>
 </template>
 
-<script setup>
-</script>
+<script setup></script>
 
 <style lang="scss">
 .indexPage {
