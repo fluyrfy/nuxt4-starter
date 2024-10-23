@@ -3,7 +3,7 @@
 		<div v-for="(item, index) in questionMsg" :key="index" class="questionDialog">
 			<div v-if="item.type === 0" class="questionDialog_logo">
 				<img v-if="index === questionMsg.length - 1 && isLoading" src="/public/logoGIF/loading.gif" alt="" />
-				<img v-else src="/logo.png" alt="" />
+				<img v-else src="/logo.gif" alt="" />
 			</div>
 			<div :class="item.type === 0 ? 'questionDialog_content' : 'questionDialog_content user'">
 				<div
