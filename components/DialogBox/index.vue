@@ -88,33 +88,33 @@ const pushMessage = question => {
 					// messages.value.push(data.answer);
 					// questionDialog.value[questionDialog.value.length - 1].content.push(data.answer);
 					questionDialog.value[questionDialog.value.length - 1].content += data.answer;
-					const observer = new MutationObserver(mutationsList => {
-						mutationsList.forEach(mutation => {
-							if (mutation.type === "childList") {
-								const addedNodes = Array.from(mutation.addedNodes);
-								const imgElements = addedNodes.filter(node => node.tagName === "IMG");
+					// const observer = new MutationObserver(mutationsList => {
+					// 	mutationsList.forEach(mutation => {
+					// 		if (mutation.type === "childList") {
+					// 			const addedNodes = Array.from(mutation.addedNodes);
+					// 			const imgElements = addedNodes.filter(node => node.tagName === "IMG");
 
-								if (imgElements.length > 0) {
-									let loadedImages = 0;
-									imgElements.forEach(img => {
-										img.onload = () => {
-											loadedImages++;
-											if (loadedImages === imgElements.length) {
-												// Once all images are loaded, scroll to the bottom
-												scrollBottom();
-											}
-										};
-									});
-								}
-							}
-						});
-					});
+					// 			if (imgElements.length > 0) {
+					// 				let loadedImages = 0;
+					// 				imgElements.forEach(img => {
+					// 					img.onload = () => {
+					// 						loadedImages++;
+					// 						if (loadedImages === imgElements.length) {
+					// 							// Once all images are loaded, scroll to the bottom
+					// 							scrollBottom();
+					// 						}
+					// 					};
+					// 				});
+					// 			}
+					// 		}
+					// 	});
+					// });
 
 					// Start observing changes in the DOM
-					observer.observe(document.querySelector(".CMPT-dialogBox_element"), {
-						childList: true,
-						subtree: true
-					});
+					// observer.observe(document.querySelector(".CMPT-dialogBox_element"), {
+					// 	childList: true,
+					// 	subtree: true
+					// });
 					nextTick(() => {
 						scrollBottom();
 					});
