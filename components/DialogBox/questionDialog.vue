@@ -42,6 +42,11 @@ const questionMsg = ref(props.questionDialog);
 </script>
 
 <style lang="scss">
+table {
+	display: table !important;
+	margin-inline: auto !important;
+}
+
 .dialogBox_questionDialog {
 	max-width: 769px;
 	margin: 0 auto;
