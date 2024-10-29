@@ -46,6 +46,9 @@ table {
 	display: table !important;
 	margin-inline: auto !important;
 }
+ul {
+	list-style: disc outside none;
+}
 
 .dialogBox_questionDialog {
 	max-width: 769px;
