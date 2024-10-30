@@ -17,6 +17,7 @@
     "@element-plus/nuxt": "^1.0.9",
     "@nuxtjs/dotenv": "^1.4.2",
     "@nuxtjs/i18n": "^8.3.1",
+    "crypto-js": "^4.2.0",
     "element-plus": "^2.7.6",
     "github-markdown-css": "^5.7.0",
     "js-cookie": "^3.0.5",

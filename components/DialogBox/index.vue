@@ -39,6 +39,7 @@
 
 <script setup>
 import { v4 as uuidv4 } from "uuid";
+import CryptoJS from "crypto-js";
 const { monitor_test } = frontendApi();
 const { questionDialog } = dialogBox();
 const textareaRef = ref(null);
@@ -54,7 +55,7 @@ let lastScrollTop = 0;
 const config = useRuntimeConfig();
 
 // 使用者輸入訊息(推送)
-const pushMessage = question => {
+const pushMessage = async question => {
 	const messageObj = {
 		type: 1,
 		content: question
@@ -62,12 +63,20 @@ const pushMessage = question => {
 	questionDialog.value.push(messageObj);
 	input.value = "";
 	scrollBottom();
-
+	const key = await importKey();
+	const dataObject = {
+		uuid: uuid.value
+	};
+	const encryptedData = await encryptData(key, dataObject);
+	console.log("Encrypted Data (URL Safe Base64):", encryptedData);
 	// const uuid = Date.now();
-	socket.value = new WebSocket(`${config.public.wsUrl}/${uuid.value}`);
+	socket.value = new WebSocket(`${config.public.wsUrl}/${encryptedData}`);
 	if (socket.value) {
-		socket.value.onopen = () => {
+		socket.value.onopen = async () => {
 			isLoading.value = true;
+			question = await encryptData(key, question);
+			console.log({ question });
+
 			const message = {
 				question
 			};
@@ -81,13 +90,14 @@ const pushMessage = question => {
 				scrollBottom();
 			});
 
-			socket.value.onmessage = function (event) {
+			socket.value.onmessage = async function (event) {
 				isLoading.value = false;
 				const data = JSON.parse(event.data);
 				if (data.answer) {
 					// messages.value.push(data.answer);
 					// questionDialog.value[questionDialog.value.length - 1].content.push(data.answer);
-					questionDialog.value[questionDialog.value.length - 1].content += data.answer;
+					const decryptedAnswer = await decryptData(data.answer, key);
+					questionDialog.value[questionDialog.value.length - 1].content += decryptedAnswer;
 					// const observer = new MutationObserver(mutationsList => {
 					// 	mutationsList.forEach(mutation => {
 					// 		if (mutation.type === "childList") {
@@ -137,6 +147,97 @@ const pushMessage = question => {
 	// getMonitor_test(message);
 };
 
+async function decryptData(base64Data, key) {
+	const encryptedData = Uint8Array.from(atob(base64Data.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+
+	const iv = encryptedData.slice(0, 16);
+	const ciphertext = encryptedData.slice(16);
+
+	const decrypted = await window.crypto.subtle.decrypt(
+		{
+			name: "AES-CBC",
+			iv: iv
+		},
+		key,
+		ciphertext
+	);
+
+	const decoder = new TextDecoder();
+	const decryptedText = decoder.decode(decrypted);
+	// console.log(JSON.parse(decryptedText.replace(/^"|"$/g, "")));
+	console.log();
+
+	// 解析 Unicode 字符串
+	return JSON.parse(decodeUnicodeString(decryptedText));
+}
+
+function decodeUnicodeString(unicodeStr) {
+	return unicodeStr.replace(/\\u([\dA-F]{4})/gi, (match, group) => String.fromCharCode(parseInt(group, 16)));
+}
+async function importKey() {
+	// 確認密鑰長度是否符合要求（16、24 或 32 字節）
+	const stringKey = config.public.ENCODED_KEY;
+
+	if (![16, 24, 32].includes(stringKey.length)) {
+		throw new Error("Invalid key length. Must be 16, 24, or 32 characters.");
+	}
+
+	const rawKey = new TextEncoder().encode(stringKey);
+	return await crypto.subtle.importKey(
+		"raw",
+		rawKey,
+		{
+			name: "AES-CBC"
+		},
+		false,
+		["encrypt", "decrypt"]
+	);
+}
+const encryptData = async (key, data) => {
+	const jsonData = typeof data === "object" ? JSON.stringify(data) : data;
+	const iv = crypto.getRandomValues(new Uint8Array(16));
+	const encoder = new TextEncoder();
+	const encodedData = encoder.encode(jsonData);
+
+	// 執行加密
+	const encryptedData = await crypto.subtle.encrypt(
+		{
+			name: "AES-CBC",
+			iv: iv
+		},
+		key,
+		encodedData
+	);
+
+	// 將 IV 和加密後的密文組合起來（這裡用 Uint8Array）
+	const ivAndCiphertext = new Uint8Array(iv.length + encryptedData.byteLength);
+	ivAndCiphertext.set(iv);
+	ivAndCiphertext.set(new Uint8Array(encryptedData), iv.length);
+
+	// 將結果轉為 Base64 字符串（URL 安全格式）
+	return btoa(String.fromCharCode(...ivAndCiphertext))
+		.replace(/\+/g, "-")
+		.replace(/\//g, "_")
+		.replace(/=+$/, "");
+	// const key = CryptoJS.enc.Latin1.parse(config.public.ENCODED_KEY);
+	// CryptoJS.enc;
+	// // const key = CryptoJS.enc.Utf8.parse(config.public.ENCODED_KEY);
+	// console.log(key);
+
+	// if (![16, 24, 32].includes(key.sigBytes)) {
+	// 	throw new Error("Invalid encryption key length. Must be 16, 24, or 32 bytes.");
+	// }
+	// // const iv = generateRandomIV();
+	// const combinedData = JSON.stringify({ uuid, data });
+	// const encrypted = CryptoJS.AES.encrypt(combinedData, key, {
+	// 	iv: iv,
+	// 	mode: CryptoJS.mode.CBC,
+	// 	padding: CryptoJS.pad.Pkcs7
+	// });
+
+	// const ivAndCiphertext = iv.concat(encrypted.ciphertext);
+	// return ivAndCiphertext.toString(CryptoJS.enc.Hex);
+};
 const showSuggestedQuestions = suggestedQuestions => {
 	const messageElements = document.querySelectorAll(".text-primary.markdown-body.animation");
 	const lastMessageElement = messageElements[messageElements.length - 1];
