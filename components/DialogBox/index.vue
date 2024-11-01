@@ -68,14 +68,12 @@ const pushMessage = async question => {
 		uuid: uuid.value
 	};
 	const encryptedData = await encryptData(key, dataObject);
-	console.log("Encrypted Data (URL Safe Base64):", encryptedData);
 	// const uuid = Date.now();
 	socket.value = new WebSocket(`${config.public.wsUrl}/${encryptedData}`);
 	if (socket.value) {
 		socket.value.onopen = async () => {
 			isLoading.value = true;
 			question = await encryptData(key, question);
-			console.log({ question });
 
 			const message = {
 				question
@@ -165,7 +163,6 @@ async function decryptData(base64Data, key) {
 	const decoder = new TextDecoder();
 	const decryptedText = decoder.decode(decrypted);
 	// console.log(JSON.parse(decryptedText.replace(/^"|"$/g, "")));
-	console.log();
 
 	// 解析 Unicode 字符串
 	return JSON.parse(decodeUnicodeString(decryptedText));
