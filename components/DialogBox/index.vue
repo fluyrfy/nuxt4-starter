@@ -38,8 +38,8 @@
 </template>
 
 <script setup>
+import { useVersionStore } from "~/stores/version";
 import { v4 as uuidv4 } from "uuid";
-import CryptoJS from "crypto-js";
 const { monitor_test } = frontendApi();
 const { questionDialog } = dialogBox();
 const textareaRef = ref(null);
@@ -54,6 +54,7 @@ const socket = ref(null);
 let lastScrollTop = 0;
 const config = useRuntimeConfig();
 
+const versionStore = useVersionStore();
 // 使用者輸入訊息(推送)
 const pushMessage = async question => {
 	const messageObj = {
@@ -64,12 +65,15 @@ const pushMessage = async question => {
 	input.value = "";
 	scrollBottom();
 	const key = await importKey();
+	const dialogHash = `${uuid.value}-${Date.now()}`;
 	const dataObject = {
-		uuid: uuid.value
+		uuid: uuid.value,
+		dialogHash
 	};
 	const encryptedData = await encryptData(key, dataObject);
-	// const uuid = Date.now();
-	socket.value = new WebSocket(`${config.public.wsUrl}/${encryptedData}`);
+	const wsUrl = versionStore.version ? config.public.wsUrlV2 : config.public.wsUrl;
+
+	socket.value = new WebSocket(`${wsUrl}/${encryptedData}`);
 	if (socket.value) {
 		socket.value.onopen = async () => {
 			isLoading.value = true;
@@ -180,7 +184,7 @@ async function importKey() {
 	}
 
 	const rawKey = new TextEncoder().encode(stringKey);
-	return await crypto.subtle.importKey(
+	return await window.crypto.subtle.importKey(
 		"raw",
 		rawKey,
 		{
@@ -192,12 +196,12 @@ async function importKey() {
 }
 const encryptData = async (key, data) => {
 	const jsonData = typeof data === "object" ? JSON.stringify(data) : data;
-	const iv = crypto.getRandomValues(new Uint8Array(16));
+	const iv = window.crypto.getRandomValues(new Uint8Array(16));
 	const encoder = new TextEncoder();
 	const encodedData = encoder.encode(jsonData);
 
 	// 執行加密
-	const encryptedData = await crypto.subtle.encrypt(
+	const encryptedData = await window.crypto.subtle.encrypt(
 		{
 			name: "AES-CBC",
 			iv: iv

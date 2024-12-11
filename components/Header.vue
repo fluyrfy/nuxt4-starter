@@ -5,6 +5,7 @@
 		</div>
 
 		<div class="defaultLayouts_header--tool">
+			<el-switch v-model="versionStore.version" active-text="v2" inactive-text="v1" />
 			<el-button>
 				<img src="/public/icon/group-add.svg" alt="" />
 				<p>{{ $t("invite") }}</p>
@@ -25,6 +26,8 @@
 </template>
 
 <script setup>
+import { useVersionStore } from "~/stores/version";
+const versionStore = useVersionStore();
 const Cookies = useCookie("user");
 const { account_logout } = frontendApi();
 const signOut = () => {
