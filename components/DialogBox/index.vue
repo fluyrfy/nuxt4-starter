@@ -3,7 +3,7 @@
 		<div class="CMPT-dialogBox">
 			<div ref="dialogBoxElement" class="CMPT-dialogBox_element" @scroll="handleScroll">
 				<div class="CMPT-dialogBox_element--body">
-					<DialogBoxQuestionDialog :questionDialog="questionDialog" :isLoading="isLoading" />
+					<DialogBoxQuestionDialog :questionDialog="questionDialog" :isLoading="isLoading" :flowStatus="flowStatus" />
 				</div>
 			</div>
 			<div class="CMPT-dialogBox_inputArea">
@@ -49,6 +49,7 @@ const scrollBtn = ref(false);
 const monitorPause = ref(false);
 const messages = ref([]);
 const isLoading = ref(false);
+const flowStatus = ref("");
 const uuid = ref();
 const socket = ref(null);
 let lastScrollTop = 0;
@@ -93,9 +94,12 @@ const pushMessage = async question => {
 			});
 
 			socket.value.onmessage = async function (event) {
-				isLoading.value = false;
 				const data = JSON.parse(event.data);
+				if (data.status) {
+					flowStatus.value = data.status;
+				}
 				if (data.answer) {
+					isLoading.value = false;
 					// messages.value.push(data.answer);
 					// questionDialog.value[questionDialog.value.length - 1].content.push(data.answer);
 					const decryptedAnswer = await decryptData(data.answer, key);

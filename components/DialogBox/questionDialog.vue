@@ -11,6 +11,7 @@
 					class="text-primary markdown-body"
 					:class="{ entering: item.loading, animation: item.type === 0 && !item.loading }"
 				>
+					<div v-if="item.content.length == 0" class="flow-status">{{ flowStatus }}</div>
 					<Markdown v-if="item.content.length > 0" :source="item.content" />
 
 					<!-- loading effect -->
@@ -35,6 +36,10 @@ const props = defineProps({
 	isLoading: {
 		type: Boolean,
 		default: false
+	},
+	flowStatus: {
+		type: String,
+		default: ""
 	}
 });
 
@@ -80,6 +85,28 @@ ul {
 				overflow-wrap: break-word;
 				white-space: pre-wrap;
 				background-color: transparent;
+				position: relative;
+				.flow-status {
+					position: absolute;
+					left: 0;
+					bottom: 100%;
+					padding-left: 10px;
+					// background: linear-gradient(90deg, #000, #aaa, #000);
+					background: linear-gradient(90deg, #777, #ccc, #777);
+					// background: linear-gradient(90deg, #f9f9f9, #ffffff, #f9f9f9);
+					background-size: 200%;
+					-webkit-background-clip: text;
+					-webkit-text-fill-color: transparent;
+					animation: gradient-animation 2s infinite;
+				}
+				@keyframes gradient-animation {
+					0% {
+						background-position: 200% 0;
+					}
+					100% {
+						background-position: -200% 0;
+					}
+				}
 			}
 			.text-primary.entering {
 				&::after {
