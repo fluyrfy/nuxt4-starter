@@ -1,54 +1,52 @@
 <template>
-	<div class="ticontainer">
-		<div class="tiblock">
-			<div class="tidot"></div>
-			<div class="tidot"></div>
-			<div class="tidot"></div>
-		</div>
+	<div class="loader">
+		<div class="bar"></div>
+		<div class="bar"></div>
+		<div class="bar"></div>
 	</div>
-</template>
-
-<script setup></script>
-
-<style lang="scss">
-.tiblock {
-	align-items: center;
-	display: flex;
-	height: 17px;
-}
-
-.ticontainer .tidot {
-	background-color: #90949c;
-}
-
-.tidot {
-	animation: mercuryTypingAnimation 1.5s infinite ease-in-out;
-	border-radius: 2px;
-	display: inline-block;
-	height: 4px;
-	margin-right: 2px;
-	width: 4px;
-}
-
-@keyframes mercuryTypingAnimation {
-	0% {
-		-webkit-transform: translateY(0px);
+	</template>
+	
+	<script setup></script>
+	
+	<style lang="scss">
+	.loader {
+		display: flex;
+		align-items: center; 
+		gap: 4px; 
+		justify-content: start;
+		height: 22px;
 	}
-	28% {
-		-webkit-transform: translateY(-5px);
+	
+	.bar {
+		width: 4px;
+		height: 22px;
+		border-radius: 6px; 
+		background-color: #ccc;
+		animation: grow 1.2s infinite ease-in-out;
 	}
-	44% {
-		-webkit-transform: translateY(0px);
+	
+	.bar:nth-child(1) {
+		animation-delay: 0s;
+		background-color: #2771FF; 
 	}
-}
-
-.tidot:nth-child(1) {
-	animation-delay: 200ms;
-}
-.tidot:nth-child(2) {
-	animation-delay: 300ms;
-}
-.tidot:nth-child(3) {
-	animation-delay: 400ms;
-}
-</style>
+	
+	.bar:nth-child(2) {
+		animation-delay: 0.2s;
+	}
+	
+	.bar:nth-child(3) {
+		animation-delay: 0.4s;
+	}
+	
+	@keyframes grow {
+		0%, 100% {
+			height: 10px;
+			background-color: #ccc;
+		}
+		50% {
+			height: 22px; 
+			background-color: #2771FF;
+		}
+	}
+	</style>
+	

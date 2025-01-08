@@ -1,70 +1,94 @@
 <template>
-	<client-only>
-		<div class="CMPT-dialogBox">
-			<div ref="dialogBoxElement" class="CMPT-dialogBox_element" @scroll="handleScroll">
-				<div class="CMPT-dialogBox_element--body">
-					<DialogBoxQuestionDialog :questionDialog="questionDialog" :isLoading="isLoading" :flowStatus="flowStatus" />
-				</div>
-			</div>
-			<div class="CMPT-dialogBox_inputArea">
-				<el-button v-if="scrollBtn" type="primary" class="scrollBtn" @click="scrollBottom"> ▶ </el-button>
+	<div class="CMPT-dialogBox">
+		<div v-if="!isFocused" class="glow-border" :class="{ thinking: isThinking }"></div>
 
-				<div class="inputArea">
-					<el-button class="icon">
-						<img src="~/public/icon/explain_icon.svg" alt="" />
-					</el-button>
-					<el-input
-						ref="textareaRef"
-						v-model="input"
-						:autosize="{ minRows: 1, maxRows: 8 }"
-						type="textarea"
-						resize="none"
-						:placeholder="$t('sendMessageTo') + 'YG_Pilot'"
-						@keydown="handleShiftEnter"
-						@keydown.enter.prevent
-						class="textareaElement"
-					/>
-					<el-button v-if="!isLoading" class="icon" @click="pushMessage(input)">
-						<img src="~/public/icon/sendOut.svg" alt="" />
-					</el-button>
-					<el-button v-else class="icon" @click="pauseMessage()">
-						<img src="~/public/icon/pause-circle.svg" alt="" />
-					</el-button>
-				</div>
-				<span class="text">YGpilot 可能會提供不準確的資訊。請查核重要資訊。</span>
+		<div ref="dialogBoxElement" class="CMPT-dialogBox_element" @scroll="handleScroll">
+			<div class="CMPT-dialogBox_element--body">
+				<DialogBoxQuestionDialog
+					:questionDialog="questionDialog"
+					:isLoading="isLoading"
+					:flowStatus="flowStatus"
+				/>
 			</div>
 		</div>
-	</client-only>
+		<div class="CMPT-dialogBox_inputArea">
+			<el-button v-if="scrollBtn" class="scrollBtn" @click="scrollBottom"> ▶ </el-button>
+
+			<div class="inputArea">
+				<el-button class="icon">
+					<img src="~/public/icon/explain_icon.svg" alt="" />
+				</el-button>
+				<el-input
+					ref="textareaRef"
+					v-model="input"
+					:autosize="{ minRows: 1, maxRows: 8 }"
+					type="textarea"
+					resize="none"
+					:placeholder="'Send a message'"
+					@keydown="handleShiftEnter"
+					@keydown.enter.prevent
+					@focus="handleFocus"
+					class="textareaElement"
+				/>
+				<el-button v-if="!monitorPause" class="icon" @click="pushMessage(input)">
+					<img src="~/public/icon/sendOut.svg" alt="" />
+				</el-button>
+				<el-button v-else class="icon" @click="pauseMessage()">
+					<img src="~/public/icon/pause-circle.svg" alt="" />
+				</el-button>
+			</div>
+		</div>
+	</div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useVersionStore } from "~/stores/version";
 import { v4 as uuidv4 } from "uuid";
-const { monitor_test } = frontendApi();
-const { questionDialog } = dialogBox();
-const textareaRef = ref(null);
+const questionDialog = ref([
+	{
+		type: 0,
+		content: "您好請問有什麼能夠協助您"
+	}
+]);
+const manualReload = ref(false);
+const isThinking = ref(false);
+const isFocused = ref(true);
 const input = ref("");
-const dialogBoxElement = ref(null);
+const textareaRef = ref<HTMLTextAreaElement | null>(null);
+const dialogBoxElement = ref<HTMLElement | null>(null);
 const scrollBtn = ref(false);
 const monitorPause = ref(false);
-const messages = ref([]);
 const isLoading = ref(false);
 const flowStatus = ref("");
 const uuid = ref();
-const socket = ref(null);
+const socket = ref<any>(null);
 let lastScrollTop = 0;
 const config = useRuntimeConfig();
 
 const versionStore = useVersionStore();
+
 // 使用者輸入訊息(推送)
-const pushMessage = async question => {
+const pushMessage = async (message: string) => {
+	if (!message || message.trim().length === 0) {
+		return;
+	}
 	const messageObj = {
 		type: 1,
-		content: question
+		content: message
 	};
 	questionDialog.value.push(messageObj);
+	isLoading.value = true;
+	const resObj = {
+		type: 0,
+		content: ""
+	};
+	questionDialog.value.push(resObj);
+	isFocused.value = false;
+	isThinking.value = true;
 	input.value = "";
-	scrollBottom();
+	nextTick(() => {
+		scrollBottom();
+	});
 	const key = await importKey();
 	const dialogHash = `${uuid.value}-${Date.now()}`;
 	const dataObject = {
@@ -72,121 +96,75 @@ const pushMessage = async question => {
 		dialogHash
 	};
 	const encryptedData = await encryptData(key, dataObject);
-	const wsUrl = versionStore.version ? config.public.wsUrlV2 : config.public.wsUrl;
-
+	const wsUrl = config.public.wsUrl;
 	socket.value = new WebSocket(`${wsUrl}/${encryptedData}`);
 	if (socket.value) {
 		socket.value.onopen = async () => {
-			isLoading.value = true;
-			question = await encryptData(key, question);
+			const question = await encryptData(key, message);
 
-			const message = {
+			const obj = {
 				question
 			};
-			socket.value.send(JSON.stringify(message));
-			const resObj = {
-				type: 0,
-				content: ""
-			};
-			questionDialog.value.push(resObj);
+			socket.value.send(JSON.stringify(obj));
 			nextTick(() => {
 				scrollBottom();
 			});
-
-			socket.value.onmessage = async function (event) {
+			socket.value.onmessage = async function (event: any) {
 				const data = JSON.parse(event.data);
 				if (data.status) {
 					flowStatus.value = data.status;
 				}
 				if (data.answer) {
 					isLoading.value = false;
-					// messages.value.push(data.answer);
-					// questionDialog.value[questionDialog.value.length - 1].content.push(data.answer);
 					const decryptedAnswer = await decryptData(data.answer, key);
 					questionDialog.value[questionDialog.value.length - 1].content += decryptedAnswer;
-					// const observer = new MutationObserver(mutationsList => {
-					// 	mutationsList.forEach(mutation => {
-					// 		if (mutation.type === "childList") {
-					// 			const addedNodes = Array.from(mutation.addedNodes);
-					// 			const imgElements = addedNodes.filter(node => node.tagName === "IMG");
-
-					// 			if (imgElements.length > 0) {
-					// 				let loadedImages = 0;
-					// 				imgElements.forEach(img => {
-					// 					img.onload = () => {
-					// 						loadedImages++;
-					// 						if (loadedImages === imgElements.length) {
-					// 							// Once all images are loaded, scroll to the bottom
-					// 							scrollBottom();
-					// 						}
-					// 					};
-					// 				});
-					// 			}
-					// 		}
-					// 	});
-					// });
-
-					// Start observing changes in the DOM
-					// observer.observe(document.querySelector(".CMPT-dialogBox_element"), {
-					// 	childList: true,
-					// 	subtree: true
-					// });
 					nextTick(() => {
 						scrollBottom();
 					});
+					isThinking.value = false;
 				}
-				if (data.suggested_questions?.length > 0) {
-					showSuggestedQuestions(data.suggested_questions);
-					nextTick(() => {
-						scrollBottom();
-					});
-				}
+				// if (data.suggested_questions?.length > 0) {
+				// 	showSuggestedQuestions(data.suggested_questions);
+				// 	nextTick(() => {
+				// 		scrollBottom();
+				// 	});
+				// }
 			};
 			socket.value.onclose = function () {
+				isThinking.value = false;
 				if (questionDialog.value[questionDialog.value.length - 1].content.length == 0) {
-					alert("發生意外錯誤，請重試");
-					location.reload();
+					if (!manualReload) {
+						alert("發生意外錯誤，請重試");
+						location.reload();
+					}
 				}
+				manualReload.value = false;
 			};
 		};
 	}
-	// getMonitor_test(message);
 };
 
-async function decryptData(base64Data, key) {
-	const encryptedData = Uint8Array.from(atob(base64Data.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const closeWebSocket = () => {
+	manualReload.value = true;
+	if (socket.value) {
+		socket.value.close();
+		questionDialog.value.pop();
+		nextTick(() => {
+			if (textareaRef.value) {
+				textareaRef.value.focus();
+			}
+		});
+	} else {
+		manualReload.value = false;
+	}
+};
 
-	const iv = encryptedData.slice(0, 16);
-	const ciphertext = encryptedData.slice(16);
-
-	const decrypted = await window.crypto.subtle.decrypt(
-		{
-			name: "AES-CBC",
-			iv: iv
-		},
-		key,
-		ciphertext
-	);
-
-	const decoder = new TextDecoder();
-	const decryptedText = decoder.decode(decrypted);
-	// console.log(JSON.parse(decryptedText.replace(/^"|"$/g, "")));
-
-	// 解析 Unicode 字符串
-	return JSON.parse(decodeUnicodeString(decryptedText));
-}
-
-function decodeUnicodeString(unicodeStr) {
-	return unicodeStr.replace(/\\u([\dA-F]{4})/gi, (match, group) => String.fromCharCode(parseInt(group, 16)));
-}
-async function importKey() {
+const importKey = async () => {
 	// 確認密鑰長度是否符合要求（16、24 或 32 字節）
-	const stringKey = config.public.ENCODED_KEY;
-
+	const stringKey: any = config.public.ENCODED_KEY;
 	if (![16, 24, 32].includes(stringKey.length)) {
 		throw new Error("Invalid key length. Must be 16, 24, or 32 characters.");
 	}
-
 	const rawKey = new TextEncoder().encode(stringKey);
 	return await window.crypto.subtle.importKey(
 		"raw",
@@ -197,8 +175,9 @@ async function importKey() {
 		false,
 		["encrypt", "decrypt"]
 	);
-}
-const encryptData = async (key, data) => {
+};
+
+const encryptData = async (key: any, data: any) => {
 	const jsonData = typeof data === "object" ? JSON.stringify(data) : data;
 	const iv = window.crypto.getRandomValues(new Uint8Array(16));
 	const encoder = new TextEncoder();
@@ -224,26 +203,37 @@ const encryptData = async (key, data) => {
 		.replace(/\+/g, "-")
 		.replace(/\//g, "_")
 		.replace(/=+$/, "");
-	// const key = CryptoJS.enc.Latin1.parse(config.public.ENCODED_KEY);
-	// CryptoJS.enc;
-	// // const key = CryptoJS.enc.Utf8.parse(config.public.ENCODED_KEY);
-	// console.log(key);
-
-	// if (![16, 24, 32].includes(key.sigBytes)) {
-	// 	throw new Error("Invalid encryption key length. Must be 16, 24, or 32 bytes.");
-	// }
-	// // const iv = generateRandomIV();
-	// const combinedData = JSON.stringify({ uuid, data });
-	// const encrypted = CryptoJS.AES.encrypt(combinedData, key, {
-	// 	iv: iv,
-	// 	mode: CryptoJS.mode.CBC,
-	// 	padding: CryptoJS.pad.Pkcs7
-	// });
-
-	// const ivAndCiphertext = iv.concat(encrypted.ciphertext);
-	// return ivAndCiphertext.toString(CryptoJS.enc.Hex);
 };
-const showSuggestedQuestions = suggestedQuestions => {
+
+const decryptData = async (base64Data: any, key: any) => {
+	const encryptedData = Uint8Array.from(atob(base64Data.replace(/-/g, "+").replace(/_/g, "/")), c =>
+		c.charCodeAt(0)
+	);
+
+	const iv = encryptedData.slice(0, 16);
+	const ciphertext = encryptedData.slice(16);
+
+	const decrypted = await window.crypto.subtle.decrypt(
+		{
+			name: "AES-CBC",
+			iv: iv
+		},
+		key,
+		ciphertext
+	);
+
+	const decoder = new TextDecoder();
+	const decryptedText = decoder.decode(decrypted);
+	function decodeUnicodeString(unicodeStr: any) {
+		return unicodeStr.replace(/\\u([\dA-F]{4})/gi, (match: any, group: any) =>
+			String.fromCharCode(parseInt(group, 16))
+		);
+	}
+	// 解析 Unicode 字符串
+	return JSON.parse(decodeUnicodeString(decryptedText));
+};
+
+const showSuggestedQuestions = (suggestedQuestions: any) => {
 	const messageElements = document.querySelectorAll(".text-primary.markdown-body.animation");
 	const lastMessageElement = messageElements[messageElements.length - 1];
 
@@ -254,7 +244,7 @@ const showSuggestedQuestions = suggestedQuestions => {
 		suggestionBox.innerHTML = "您可能還想問： <br /><br />";
 
 		// 為每個推薦問題創建按鈕
-		suggestedQuestions.forEach(question => {
+		suggestedQuestions.forEach((question: any) => {
 			const questionButton = document.createElement("button");
 			questionButton.classList.add("el-button", "el-button--primary", "is-plain");
 			questionButton.textContent = question;
@@ -264,39 +254,10 @@ const showSuggestedQuestions = suggestedQuestions => {
 		lastMessageElement.appendChild(suggestionBox);
 	}
 };
-const getMonitor_test = async message => {
-	const msg = message;
-	monitorPause.value = true;
-	const monitor = {
-		type: 0,
-		content: "",
-		loading: true
-	};
-	questionDialog.value.push(monitor);
-	nextTick(() => {
-		scrollBottom();
-	});
-	const res = await monitor_test(msg);
-	if (res.code === 200) {
-		questionDialog.value.forEach(function (item) {
-			if (item.type === 0 && item.loading) {
-				item.content = res.message;
-				delete item.loading;
-			}
-		});
-		nextTick(() => {
-			scrollBottom();
-		});
-		monitorPause.value = false;
-	} else {
-		// console.log(res);
-		monitorPause.value = false;
-	}
-};
 
 // 暫停訊息
 const pauseMessage = () => {
-	questionDialog.value.forEach(function (item) {
+	questionDialog.value.forEach(function (item: any) {
 		if (item.type === 0 && item.loading) {
 			item.content = "";
 			delete item.loading;
@@ -314,7 +275,7 @@ const scrollBottom = () => {
 		});
 	}
 };
-const handleScroll = event => {
+const handleScroll = (event: any) => {
 	const element = event.target;
 	const currentScrollTop = event.target.scrollTop;
 	// 距離底部的距離：
@@ -327,7 +288,7 @@ const handleScroll = event => {
 	}
 	lastScrollTop = currentScrollTop;
 };
-const handleShiftEnter = event => {
+const handleShiftEnter = (event: any) => {
 	if (!event.shiftKey && event.keyCode == 13 && input.value !== "" && !monitorPause.value) {
 		pushMessage(input.value);
 	} else if ((event.shiftKey && event.keyCode == 13) || (!event.shiftKey && event.keyCode == 13)) {
@@ -340,6 +301,10 @@ const handleShiftEnter = event => {
 		});
 	}
 };
+const handleFocus = () => {
+	isFocused.value = true;
+};
+
 onMounted(() => {
 	uuid.value = uuidv4();
 	nextTick(() => {
@@ -351,19 +316,91 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-.suggestion-box {
+// flex
+@mixin flex($align: center, $justify: center, $direction: row) {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 12px;
-	button {
-		width: fit-content;
+	align-items: $align;
+	justify-content: $justify;
+	flex-direction: $direction;
+}
+@property --a {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 0deg;
+}
+
+/* Keyframes for the rotating animation */
+@keyframes rotating {
+	0% {
+		--a: 0deg;
+	}
+
+	100% {
+		--a: 360deg;
 	}
 }
+
 .CMPT-dialogBox {
+	position: relative;
+	width: 100%;
 	height: 100%;
-	padding: 20px;
 	background: #fcfcfc;
 	overflow: hidden;
+	padding: 10px 5px;
+	border-radius: 16px;
+	border: 1px solid #d1d1d1;
+	& * {
+		z-index: 3;
+	}
+	&--tool {
+		width: 100%;
+		height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		.el-button {
+			width: 24px;
+			height: 24px;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			&:hover {
+				background-color: #54a1f259;
+			}
+		}
+	}
+	.glow-border {
+		position: absolute;
+		inset: 0;
+		background: repeating-conic-gradient(from var(--a), #3ade58, #3ade58, #24ab3c);
+		border-radius: 16px;
+		animation: rotating 4s linear infinite;
+		z-index: 1;
+		/* Applying rotation animation */
+		&.thinking {
+			background: repeating-conic-gradient(
+				from var(--a),
+				rgb(249, 42, 42),
+				#ff0,
+				#0ff,
+				#f0f,
+				rgb(52, 142, 206)
+			);
+		}
+	}
+	&:after {
+		content: "";
+		position: absolute;
+		width: 99%;
+		height: 99%;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		z-index: 2;
+		border-radius: 16px;
+		background-color: #fff;
+	}
+
 	@include flex(center, flex-start, column);
 	&_element {
 		width: 100%;
@@ -372,6 +409,7 @@ onMounted(() => {
 		position: relative;
 		&::-webkit-scrollbar {
 			width: 5px;
+			height: 5px;
 			z-index: 10;
 			background: transparent;
 		}
@@ -384,9 +422,10 @@ onMounted(() => {
 			margin: 0 auto;
 		}
 	}
-	.scrollBtn {
+	.el-button.scrollBtn {
 		width: 30px;
 		height: 30px;
+		min-height: 30px;
 		position: absolute;
 		left: 50%;
 		top: -30px;
@@ -407,6 +446,7 @@ onMounted(() => {
 		margin: 0 auto;
 		text-align: center;
 		position: relative;
+		margin-top: 10px;
 		@include flex(center, space-between, column);
 		.inputArea {
 			width: 100%;
@@ -438,10 +478,35 @@ onMounted(() => {
 				flex-shrink: 0;
 			}
 		}
-		.text {
-			color: #adadad;
-			margin-top: 6px;
+	}
+	// iconButton
+	.el-button.icon {
+		width: 26px;
+		height: 26px;
+		display: block;
+		padding: 0;
+		border: 0;
+		flex-shrink: 0;
+		background-color: transparent;
+		img {
+			margin: 0;
+			max-width: 100%;
+			max-height: 100%;
 		}
+		&:hover {
+			background-color: transparent;
+		}
+	}
+}
+@keyframes border-flicker {
+	0% {
+		background-position: 0% 50%;
+	}
+	50% {
+		background-position: 100% 50%;
+	}
+	100% {
+		background-position: 0% 50%;
 	}
 }
 </style>

@@ -90,17 +90,16 @@
 <script setup lang="ts">
 import { useVersionStore } from "~/stores/version";
 const versionStore = useVersionStore();
-const Cookies = useCookie("user");
-const { account_logout } = frontendApi();
 const free = ref<Number>(30);
 const usage = ref<Number>(40);
 // components
 import general from "@/components/UserSettings/General.vue";
 import systemPolicy from "@/components/UserSettings/SystemPolicy.vue";
+import intCustomerService from "~/components/UserSettings/IntCustomerService.vue";
 const settingsList = ref([
 	{ name: "一般", icon: "/icon/icons_setting.png", components: markRaw(general) },
-	{ name: "系統政策", icon: "/icon/icons_setting.png", components: markRaw(systemPolicy) },
-	{ name: "關於YGP(2.1.1)", icon: "/icon/icons_setting.png" }
+	{ name: "個人化(智能客服)", icon: "/icon/icons_setting.png", components: markRaw(intCustomerService) },
+	{ name: "系統政策", icon: "/icon/icons_setting.png", components: markRaw(systemPolicy) }
 ]);
 const settingsClick = ref<any>(null);
 const settingsPage = ref<any>(null);
@@ -117,12 +116,6 @@ const openUserDialog = () => {
 const closeDialog = () => {
 	settingsClick.value = null;
 	settingsPage.value = null;
-};
-
-const signOut = () => {
-	Cookies.value = null;
-	navigateTo("/login");
-	account_logout();
 };
 </script>
 
@@ -361,7 +354,7 @@ const signOut = () => {
 				border: 3px solid #fff;
 				background: rgba(255, 255, 255, 0.41);
 				box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.1);
-				.settingsBody{
+				.settingsBody {
 					height: 100%;
 					overflow: auto;
 					padding: 0 5px;

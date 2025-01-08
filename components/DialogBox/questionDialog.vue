@@ -2,8 +2,12 @@
 	<div class="dialogBox_questionDialog">
 		<div v-for="(item, index) in questionMsg" :key="index" class="questionDialog">
 			<div v-if="item.type === 0" class="questionDialog_logo">
-				<img v-if="index === questionMsg.length - 1 && isLoading" src="/public/logoGIF/loading.gif" alt="" />
-				<img v-else src="/logo.gif" alt="" />
+				<img
+					v-if="index === questionMsg.length - 1 && isLoading"
+					src="/public/logoGIF/opening.gif"
+					alt=""
+				/>
+				<img v-else src="/public/logoGIF/opening.gif" alt="" />
 			</div>
 			<div :class="item.type === 0 ? 'questionDialog_content' : 'questionDialog_content user'">
 				<div
@@ -14,9 +18,7 @@
 					<div v-if="item.content.length == 0" class="flow-status">{{ flowStatus }}</div>
 					<Markdown v-if="item.content.length > 0" :source="item.content" />
 
-					<!-- loading effect -->
 					<DialogBoxLoading v-else />
-					<!-- <template v-for="(msg, index) in item.content">{{ msg }}</template> -->
 				</div>
 				<div v-else class="text-primary">{{ item.content }}</div>
 			</div>
@@ -24,8 +26,7 @@
 	</div>
 </template>
 
-<script setup>
-// import "highlight.js/styles/monokai.css";
+<script setup lang="ts">
 import "github-markdown-css/github-markdown-light.css";
 import Markdown from "vue3-markdown-it";
 const props = defineProps({
@@ -43,21 +44,28 @@ const props = defineProps({
 	}
 });
 
-const questionMsg = ref(props.questionDialog);
+const questionMsg = ref<any>(props.questionDialog);
 </script>
 
 <style lang="scss">
-table {
-	display: table !important;
-	margin-inline: auto !important;
-}
-ul {
-	list-style: disc outside none;
+// flex
+@mixin flex($align: center, $justify: center, $direction: row) {
+	display: flex;
+	align-items: $align;
+	justify-content: $justify;
+	flex-direction: $direction;
 }
 
 .dialogBox_questionDialog {
 	max-width: 769px;
 	margin: 0 auto;
+	table {
+		display: table !important;
+		margin-inline: auto !important;
+	}
+	ul {
+		list-style: disc outside none;
+	}
 	.questionDialog {
 		padding: 18px 0;
 		@include flex(flex-start, flex-start);
@@ -96,6 +104,7 @@ ul {
 					// background: linear-gradient(90deg, #f9f9f9, #ffffff, #f9f9f9);
 					background-size: 200%;
 					-webkit-background-clip: text;
+					background-clip: text;
 					-webkit-text-fill-color: transparent;
 					animation: gradient-animation 2s infinite;
 				}

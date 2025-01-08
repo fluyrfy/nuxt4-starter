@@ -5,8 +5,7 @@
 	// ],
 	"compilerOptions": {
 		"strict": true,
-		"moduleResolution": "node",
-		"allowSyntheticDefaultImports": true
+		"moduleResolution": "node"
 	},
 	"extends": "./.nuxt/tsconfig.json",
 	"include": ["env.d.ts", ".nuxt/nuxt.d.ts", "**/*"]

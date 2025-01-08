@@ -62,10 +62,9 @@ export default defineNuxtConfig({
 		public: {
 			API_BASE: process.env.API_BASE,
 			wsUrl: process.env.WS_URL || "ws://localhost:18187",
-			wsUrlV2: process.env.V2_WS_URL || "ws://localhost:18187",
 			ENCODED_KEY: process.env.ENCODED_KEY
 		}
 	},
-	plugins: ["~/plugins/vh.client.js"],
+	plugins: ["~/plugins/vh.client.js", "~/plugins/element-plus.ts"],
 	devtools: { enabled: true }
 });
