@@ -78,7 +78,9 @@
 					</div>
 				</div>
 				<div class="userDialog_body--settings">
-					<component v-if="settingsPage" :is="settingsPage" />
+					<div class="settingsBody">
+						<component v-if="settingsPage" :is="settingsPage" />
+					</div>
 				</div>
 			</div>
 		</el-dialog>
@@ -93,10 +95,11 @@ const { account_logout } = frontendApi();
 const free = ref<Number>(30);
 const usage = ref<Number>(40);
 // components
-import settingsGeneral from "@/components/UserSettings/General.vue";
+import general from "@/components/UserSettings/General.vue";
+import systemPolicy from "@/components/UserSettings/SystemPolicy.vue";
 const settingsList = ref([
-	{ name: "一般", icon: "/icon/icons_setting.png", components: markRaw(settingsGeneral) },
-	{ name: "系統政策", icon: "/icon/icons_setting.png" },
+	{ name: "一般", icon: "/icon/icons_setting.png", components: markRaw(general) },
+	{ name: "系統政策", icon: "/icon/icons_setting.png", components: markRaw(systemPolicy) },
 	{ name: "關於YGP(2.1.1)", icon: "/icon/icons_setting.png" }
 ]);
 const settingsClick = ref<any>(null);
@@ -354,10 +357,24 @@ const signOut = () => {
 				height: 100%;
 				overflow: visible;
 				border-radius: 16px;
-				padding: 10px 20px;
+				padding: 10px 15px;
 				border: 3px solid #fff;
 				background: rgba(255, 255, 255, 0.41);
 				box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.1);
+				.settingsBody{
+					height: 100%;
+					overflow: auto;
+					padding: 0 5px;
+					&::-webkit-scrollbar {
+						width: 5px;
+						z-index: 10;
+						background: transparent;
+					}
+					&::-webkit-scrollbar-thumb {
+						background: #c5c5c5af;
+						border-radius: 8px;
+					}
+				}
 			}
 		}
 		@-webkit-keyframes slide-left {
