@@ -24,16 +24,21 @@ span {
 }
 
 // button
-.el-button {
+.el-button,
+.el-button.origin {
 	width: 100%;
 	padding: 0;
 	border: 0;
+	background: transparent;
 	span {
 		@include flex(center, center, row);
 	}
 	&:hover {
 		background-color: transparent;
 	}
+}
+.el-button.origin {
+	width: auto;
 }
 .el-button + .el-button {
 	margin: 0;

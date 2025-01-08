@@ -1,35 +1,121 @@
 <template>
 	<div class="defaultLayouts_header">
-		<div class="YG_Pilot">
-			<img src="/public/YG_Pilot_text.png" alt="YG_Pilot_logo" />
-		</div>
+		<el-switch v-model="versionStore.version" active-text="v2" inactive-text="v1" />
+		<el-button class="origin" @click="userDialog = !userDialog"><img src="public/YGPImgLogo.svg" alt="" /></el-button>
 
-		<div class="defaultLayouts_header--tool">
-			<el-switch v-model="versionStore.version" active-text="v2" inactive-text="v1" />
-			<el-button>
-				<img src="/public/icon/group-add.svg" alt="" />
-				<p>{{ $t("invite") }}</p>
-			</el-button>
-			<el-button>
-				<p>{{ $t("help") }}</p>
-			</el-button>
-			<el-button @click="signOut">
-				<p>{{ $t("signOut") }}</p>
-			</el-button>
-			<el-dropdown>
-				<span class="el-dropdown-link">
-					<img src="/public/icon/userimg.svg" alt="" />
-				</span>
-			</el-dropdown>
-		</div>
+		<el-dialog top="0" v-model="userDialog" class="userDialog" transition="custom-dialog" @open="openUserDialog" @close="closeDialog">
+			<div class="userDialog_header">
+				<el-button class="origin" @click="userDialog = false">
+					<el-icon><CloseBold /></el-icon>
+				</el-button>
+			</div>
+			<!-- 使用者面板 -->
+			<div class="userDialog_body">
+				<div class="userDialog_body--list">
+					<!--使用者資料-->
+					<div class="userDialog_body--content userconten">
+						<div class="userconten_img">
+							<img src="public/YGPImgLogo.svg" alt="" />
+						</div>
+						<div class="userconten_data">
+							<p class="name">耘騰騰</p>
+							<p>yunteng@gmail.com</p>
+						</div>
+					</div>
+					<!--目前使用量-->
+					<div class="userDialog_body--content">
+						<div class="progressTitle">
+							<p>目前使用量</p>
+							<span>已使用430/次</span>
+						</div>
+						<div class="progressData">
+							<div class="progressData_free" :style="{ width: `${free}%` }" />
+							<div class="progressData_usage" :style="{ width: `calc(5% + ${usage}%)` }" />
+						</div>
+						<div class="progressFooter">
+							<div class="progressFooter_item">
+								<div class="color" style="background-color: #77b2f9" />
+								<p>免費使用量200</p>
+							</div>
+							<div class="progressFooter_item">
+								<div class="color" style="background-color: #013b94" />
+								<p>目前使用量</p>
+							</div>
+						</div>
+					</div>
+					<!--使用者方案版本資訊-->
+					<div class="userDialog_body--content">
+						<div class="userInfoItem">
+							<p>使用計畫</p>
+							<span>基本方案</span>
+						</div>
+						<div class="userInfoItem">
+							<p>月費</p>
+							<span>3600NT</span>
+						</div>
+						<div class="userInfoItem">
+							<p>版本</p>
+							<span>YGP_2.0</span>
+						</div>
+					</div>
+					<!--設定-->
+					<div class="settings">
+						<div class="settings_header">
+							<h5>設定</h5>
+						</div>
+						<div class="settings_content">
+							<el-button
+								v-for="(item, index) in settingsList"
+								:key="index"
+								class="settings_btn"
+								:class="{ active: settingsClick === item.name }"
+								@click="clickSettingsBtn(item)"
+							>
+								<img :src="item.icon" :alt="item.name" />
+								{{ item.name }}
+							</el-button>
+						</div>
+					</div>
+				</div>
+				<div class="userDialog_body--settings">
+					<component v-if="settingsPage" :is="settingsPage" />
+				</div>
+			</div>
+		</el-dialog>
 	</div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useVersionStore } from "~/stores/version";
 const versionStore = useVersionStore();
 const Cookies = useCookie("user");
 const { account_logout } = frontendApi();
+const free = ref<Number>(30);
+const usage = ref<Number>(40);
+// components
+import settingsGeneral from "@/components/UserSettings/General.vue";
+const settingsList = ref([
+	{ name: "一般", icon: "/icon/icons_setting.png", components: markRaw(settingsGeneral) },
+	{ name: "系統政策", icon: "/icon/icons_setting.png" },
+	{ name: "關於YGP(2.1.1)", icon: "/icon/icons_setting.png" }
+]);
+const settingsClick = ref<any>(null);
+const settingsPage = ref<any>(null);
+const userDialog = ref(false);
+
+const clickSettingsBtn = (item: any) => {
+	settingsClick.value = item.name;
+	settingsPage.value = item.components;
+};
+const openUserDialog = () => {
+	settingsClick.value = settingsList.value[0].name || null;
+	settingsPage.value = settingsList.value[0].components || null;
+};
+const closeDialog = () => {
+	settingsClick.value = null;
+	settingsPage.value = null;
+};
+
 const signOut = () => {
 	Cookies.value = null;
 	navigateTo("/login");
@@ -41,57 +127,257 @@ const signOut = () => {
 .defaultLayouts_header {
 	height: 36px;
 	@include flex(center, space-between);
-	.YG_Pilot {
-		height: 100%;
-		.img {
+	.origin {
+		width: 36px;
+		height: 36px;
+		border-radius: 8px;
+		overflow: hidden;
+		span {
+			color: #7e7e7e;
+			font-size: 14px;
+		}
+		img {
 			max-width: 100%;
 			max-height: 100%;
-			display: block;
 		}
 	}
+	.el-overlay-dialog {
+		animation: none;
+	}
+	.el-dialog.userDialog {
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		background: transparent;
+		@include flex(center, flex-end);
+		overflow: hidden;
+		.el-dialog__header {
+			display: none;
+		}
+		.el-dialog__body {
+			height: 100%;
+			width: 100%;
+			max-width: 1166px;
+			border-radius: 30px 0 0 30px;
+			padding: 0 20px 20px 20px;
+			background: #f5f7ff;
+			overflow: hidden;
+			-webkit-animation: slide-left 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+			animation: slide-left 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+		}
+		.userDialog_header {
+			height: 50px;
+			@include flex(center, flex-end);
+			.origin {
+				width: 24px;
+				height: 24px;
+			}
+		}
+		.userDialog_body {
+			height: calc(100% - 50px);
+			display: flex;
+			&--list {
+				width: 360px;
+				height: 100%;
+				margin-right: 20px;
+				overflow: visible;
+			}
+			&--content {
+				padding: 5px 20px;
+				border-radius: 16px;
+				border: 3px solid #fff;
+				background: #ffffff69;
+				box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.1);
+				backdrop-filter: blur(calc(var(--blur-bg_blur-layer_blur-400, 200px) / 2));
+				position: relative;
+				margin-bottom: 10px;
+				cursor: default;
+				// 使用者資料
+				.userconten_img {
+					width: 50px;
+					height: 50px;
+					flex-shrink: 0;
+					border-radius: 8px;
+					overflow: hidden;
+					@include flex(center, center);
+					margin-right: 10px;
+					img {
+						max-width: 100%;
+						max-height: 100%;
+					}
+				}
+				.userconten_data {
+					width: calc(100% - 60px);
+					p {
+						font-size: 14px;
+						color: #2f2f2f;
+						line-height: normal;
+						white-space: nowrap;
+						word-wrap: break-word;
+						overflow: hidden;
+						text-overflow: ellipsis;
+					}
+					.name {
+						font-size: 24px;
+					}
+				}
+				// 目前使用量
+				.progressTitle {
+					@include flex(center, space-between);
+					p {
+						font-size: 14px;
+						color: #2f2f2f;
+						font-weight: 500;
+					}
+					span {
+						font-size: 14px;
+						color: #2f2f2f;
+					}
+				}
+				.progressData {
+					width: 100%;
+					height: 24px;
+					border-radius: 8px;
+					background: #efefef;
+					overflow: hidden;
+					margin: 5px 0;
+					@include flex(center, flex-start);
+					&_free {
+						height: 100%;
+						border-radius: 8px;
+						background: #77b2f9;
+						position: relative;
+						z-index: 1;
+					}
+					&_usage {
+						height: 100%;
+						border-radius: 8px;
+						background: #013b94;
+						position: relative;
+						left: -5%;
+					}
+				}
+				.progressFooter {
+					@include flex(center, space-between);
+					&_item {
+						@include flex(center, flex-start);
+					}
+					.color {
+						width: 8px;
+						height: 8px;
+						margin-right: 3px;
+					}
+					p {
+						font-size: 12px;
+						color: #2f2f2f;
+					}
+				}
+				// 使用者方案版本資訊
+				.userInfoItem {
+					@include flex(center, flex-start);
+					p,
+					span {
+						font-size: 14px;
+						font-weight: 400;
+						color: #2f2f2f;
+					}
+					p {
+						min-width: 60px;
+						margin-right: 16px;
+					}
+				}
+				.userInfoItem + .userInfoItem {
+					margin-top: 8px;
+				}
+			}
+			&--content.userconten {
+				@include flex(center, flex-start);
+			}
+			// 設定
+			.settings {
+				&_header {
+					height: 43px;
+					padding: 0 10px;
+					@include flex(center, flex-start);
+					border-bottom: 1px solid #e1e1e1;
+				}
+				&_content {
+					padding: 10px 0;
+				}
+				&_btn {
+					margin: 0;
+					padding: 0 20px;
+					border-radius: 8px;
+					border: 2px solid #fff;
+					background: rgba(255, 255, 255, 0.41);
+					box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.1);
+					transition: all 0.3s ease-in-out;
+					@include flex(center, flex-start);
+					span {
+						font-size: 14px;
+						color: #2f2f2f;
+						img {
+							width: 24px;
+							height: 24px;
+							margin-right: 8px;
+							overflow: hidden;
+							filter: grayscale(100%) brightness(80%);
+							opacity: 0.6;
+							transition: all 0.3s ease-in-out;
+						}
+					}
+					&:hover {
+						background: #fff;
+						box-shadow: 3px 2px 8px 0.5px rgba(0, 0, 0, 0.35);
+						span img {
+							filter: grayscale(0%) brightness(100%);
+							opacity: 1;
+						}
+					}
+				}
+				&_btn.active {
+					background: #fff;
+					box-shadow: 3px 2px 8px 0.5px rgba(0, 0, 0, 0.35);
+					span img {
+						filter: grayscale(0%) brightness(100%);
+						opacity: 1;
+					}
+				}
+				.settings_btn + .settings_btn {
+					margin-top: 10px;
+				}
+			}
 
-	&--tool {
-		@include flex(center, center);
-		.el-button {
-			border-radius: 30px;
-			border: 1px solid #d8d8d8;
-			background-color: #f7f7f5;
-			padding: 0 8px;
-			transition: background-color 0.3s ease;
-			img {
-				margin: 0;
-			}
-			p {
-				color: #adadad;
-			}
-			&:hover {
-				background-color: #1b6fee;
-				border-color: #ffffff;
-				p {
-					color: #ffffff;
-				}
-				img {
-					filter: brightness(0) invert(1);
-				}
+			&--settings {
+				width: calc(100% - 360px);
+				height: 100%;
+				overflow: visible;
+				border-radius: 16px;
+				padding: 10px 20px;
+				border: 3px solid #fff;
+				background: rgba(255, 255, 255, 0.41);
+				box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.1);
 			}
 		}
-		.el-button > * {
-			transition: background-color 0.3s ease;
+		@-webkit-keyframes slide-left {
+			0% {
+				-webkit-transform: translateX(100px);
+				transform: translateX(100px);
+			}
+			100% {
+				-webkit-transform: translateX(0);
+				transform: translateX(0);
+			}
 		}
-		.el-button + .el-button {
-			margin-left: 8px;
-		}
-		.el-dropdown {
-			@include flex(center, center);
-			margin-left: 8px;
-			.el-dropdown-link {
-				width: 36px;
-				height: 36px;
-				img {
-					max-width: 100%;
-					max-width: 100%;
-					display: block;
-				}
+		@keyframes slide-left {
+			0% {
+				-webkit-transform: translateX(100px);
+				transform: translateX(100px);
+			}
+			100% {
+				-webkit-transform: translateX(0);
+				transform: translateX(0);
 			}
 		}
 	}

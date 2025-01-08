@@ -26,7 +26,7 @@
 	&_element {
 		height: calc(var(--vh, 1vh) * 100);
 		overflow: hidden;
-		padding: 10px;
+		padding: 20px;
 		@include flex(start, start, row);
 	}
 	&_page {

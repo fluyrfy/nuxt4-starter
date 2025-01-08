@@ -14,9 +14,6 @@
 					</NuxtLink>
 				</div>
 			</div>
-			<!-- <div class="indexPage_body">
-				<p>indexPage_body</p>
-			</div> -->
 		</div>
 	</div>
 </template>
