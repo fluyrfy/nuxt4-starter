@@ -42,7 +42,6 @@
 </template>
 
 <script setup lang="ts">
-import { useVersionStore } from "~/stores/version";
 import { v4 as uuidv4 } from "uuid";
 const questionDialog = ref([
 	{
@@ -64,8 +63,6 @@ const uuid = ref();
 const socket = ref<any>(null);
 let lastScrollTop = 0;
 const config = useRuntimeConfig();
-
-const versionStore = useVersionStore();
 
 // 使用者輸入訊息(推送)
 const pushMessage = async (message: string) => {
