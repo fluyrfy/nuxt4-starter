@@ -41,7 +41,7 @@
 								<!-- 橫向 -->
 								<client-only v-if="styleType === 2">
 									<Swiper :slides-per-view="'auto'" :space-between="10">
-										<swiper-slide v-for="list,listIndex in item.list" :key="listIndex" class="taskList_item">
+										<swiper-slide v-for="list,listIndex in item.list" :key="listIndex" class="taskList_item" @click="clickTaskItem(item.list, list)" :class="{selected:hasBeenSelected(list)}">
 											<template v-if="!list.edit">
 												<div class="taskList_item--header">
 													<p>{{ list.title }}</p>
@@ -74,7 +74,7 @@
 								</client-only>
 								<!--列表-->
 								<template v-if="styleType === 1">
-									<div v-for="list,listIndex in item.list" :key="listIndex" class="taskList_item">
+									<div v-for="list,listIndex in item.list" :key="listIndex" class="taskList_item" @click="clickTaskItem(item.list, list)" :class="{selected:hasBeenSelected(list)}">
 										<template v-if="!list.edit">
 											<div class="taskList_item--header">
 												<p>{{ list.title }}</p>
@@ -126,14 +126,38 @@ const computedClass = computed(() => ({
   list: styleType.value === 1,
   grid: styleType.value === 2,
 }));
+const taskContentClick = ref<any>([]);
 const isEditing = (item:any) => {
   return item.list && item.list.some((task:any) => task.edit === true);
 };
 const taskList = ref<any>([
 	{
+		id: '1',
 		title: '產品瑕疵或損壞',
 		list: [
 			{
+				id: '1-1',
+				title: '功能不如預期',
+				content: 'Inside the textInside the textInside the textInside the textInside the textInside the text'
+			},
+			{
+				id: '1-2',
+				title: '功能不如預期',
+				content: 'Inside the textInside the textInside the textInside the textInside the textInside the text'
+			}
+		]
+	},
+	{
+		id: '2',
+		title: '產品瑕疵或損壞',
+		list: [
+			{
+				id: '2-1',
+				title: '功能不如預期',
+				content: 'Inside the textInside the textInside the textInside the textInside the textInside the text'
+			},
+			{
+				id: '2-2',
 				title: '功能不如預期',
 				content: 'Inside the textInside the textInside the textInside the textInside the textInside the text'
 			}
@@ -149,6 +173,25 @@ const addTask = (item:any) => {
 		moreIsShow: false
 	}
 	item.list.push(obj)
+}
+const clickTaskItem = (list:any, item:any) => {
+	// 檢查是否已經選擇了該項目
+	const hasIndex = taskContentClick.value.findIndex((id: any) => id === item.id);
+	if (hasIndex !== -1) {
+		taskContentClick.value.splice(hasIndex, 1);
+	} else {
+		list.forEach((task: any) => {
+			const index = taskContentClick.value.findIndex((id: any) => id === task.id);
+			if (index !== -1) {
+				taskContentClick.value.splice(index, 1);
+			}
+		});
+		taskContentClick.value.push(item.id);
+	}
+}
+const hasBeenSelected = (item:any) => {
+	const hasOne = taskContentClick.value.some((value:any) => value === item.id)
+	return hasOne
 }
 const editTaskItem = (item:any) => {
 	item.edit = !item.edit;
@@ -314,8 +357,6 @@ const handleVisibleChange = (val: boolean, item:any) => {
 						.taskList_item{
 							width: 100%;
 							border-radius: 8px;
-							border: 1px solid #E1E1E1;
-							background: #EFEFEF;
 							flex-direction: column;
 							padding: 4px 6px;
 							margin-bottom: 10px;
@@ -361,9 +402,6 @@ const handleVisibleChange = (val: boolean, item:any) => {
 								width: 200px;
 								border-radius: 8px;
 								padding: 4px 6px;
-								border: 1px solid #E1E1E1;
-								background: #FFF;
-								cursor: default;
 								box-shadow: 0px 4px 4px 0px rgba(0, 41, 102, 0.25);
 								&--header{
 									@include flex(center, space-between);
@@ -400,7 +438,15 @@ const handleVisibleChange = (val: boolean, item:any) => {
 					}
 					&_item{
 						width: 100%;
+						border: 1px solid #E1E1E1;
+						background: #EFEFEF;
+						transition: all 0.2s ease-in;
+						cursor: pointer;
+						&.selected{
+							background: #FFF;
+						}
 					}
+
 					&_item--edit{
 						padding: 6px 2px;
 						.edit_footer{
