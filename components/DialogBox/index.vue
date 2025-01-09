@@ -1,41 +1,41 @@
 <template>
-	<div class="CMPT-dialogBox">
-		<div v-if="!isFocused" class="glow-border" :class="{ thinking: isThinking }"></div>
-
-		<div ref="dialogBoxElement" class="CMPT-dialogBox_element" @scroll="handleScroll">
-			<div class="CMPT-dialogBox_element--body">
-				<DialogBoxQuestionDialog
-					:questionDialog="questionDialog"
-					:isLoading="isLoading"
-					:flowStatus="flowStatus"
-				/>
+	<div class="CMPT-dialogBox" :class="{ thinking: isThinking, focused: !isFocused && !isThinking }">
+		<div class="CMPT-dialogBox_outerLayer">
+			<div ref="dialogBoxElement" class="CMPT-dialogBox_element" @scroll="handleScroll">
+				<div class="CMPT-dialogBox_element--body">
+					<DialogBoxQuestionDialog
+						:questionDialog="questionDialog"
+						:isLoading="isLoading"
+						:flowStatus="flowStatus"
+					/>
+				</div>
 			</div>
-		</div>
-		<div class="CMPT-dialogBox_inputArea">
-			<el-button v-if="scrollBtn" class="scrollBtn" @click="scrollBottom"> ▶ </el-button>
+			<div class="CMPT-dialogBox_inputArea">
+				<el-button v-if="scrollBtn" class="scrollBtn" @click="scrollBottom"> ▶ </el-button>
 
-			<div class="inputArea">
-				<el-button class="icon">
-					<img src="~/public/icon/explain_icon.svg" alt="" />
-				</el-button>
-				<el-input
-					ref="textareaRef"
-					v-model="input"
-					:autosize="{ minRows: 1, maxRows: 8 }"
-					type="textarea"
-					resize="none"
-					:placeholder="'Send a message'"
-					@keydown="handleShiftEnter"
-					@keydown.enter.prevent
-					@focus="handleFocus"
-					class="textareaElement"
-				/>
-				<el-button v-if="!monitorPause" class="icon" @click="pushMessage(input)">
-					<img src="~/public/icon/sendOut.svg" alt="" />
-				</el-button>
-				<el-button v-else class="icon" @click="pauseMessage()">
-					<img src="~/public/icon/pause-circle.svg" alt="" />
-				</el-button>
+				<div class="inputArea">
+					<el-button class="icon">
+						<img src="~/public/icon/explain_icon.svg" alt="" />
+					</el-button>
+					<el-input
+						ref="textareaRef"
+						v-model="input"
+						:autosize="{ minRows: 1, maxRows: 8 }"
+						type="textarea"
+						resize="none"
+						:placeholder="'Send a message'"
+						@keydown="handleShiftEnter"
+						@keydown.enter.prevent
+						@focus="handleFocus"
+						class="textareaElement"
+					/>
+					<el-button v-if="!monitorPause" class="icon" @click="pushMessage(input)">
+						<img src="~/public/icon/sendOut.svg" alt="" />
+					</el-button>
+					<el-button v-else class="icon" @click="pauseMessage()">
+						<img src="~/public/icon/pause-circle.svg" alt="" />
+					</el-button>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -316,13 +316,6 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-// flex
-@mixin flex($align: center, $justify: center, $direction: row) {
-	display: flex;
-	align-items: $align;
-	justify-content: $justify;
-	flex-direction: $direction;
-}
 @property --a {
 	syntax: "<angle>";
 	inherits: false;
@@ -341,14 +334,36 @@ onMounted(() => {
 }
 
 .CMPT-dialogBox {
-	position: relative;
 	width: 100%;
 	height: 100%;
+	padding: 5px;
+	border-radius: 16px;
 	background: #fcfcfc;
 	overflow: hidden;
-	padding: 10px 5px;
-	border-radius: 16px;
-	border: 1px solid #d1d1d1;
+	position: relative;
+	&.thinking {
+		background: repeating-conic-gradient(
+			from var(--a),
+			rgb(249, 42, 42),
+			#ff0,
+			#0ff,
+			#f0f,
+			rgb(52, 142, 206)
+		);
+		animation: rotating 4s linear infinite;
+	}
+	&.focused {
+		background: repeating-conic-gradient(from var(--a), #3ade58, #3ade58, #24ab3c);
+		animation: rotating 4s linear infinite;
+	}
+	&_outerLayer{
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		border-radius: 16px;
+		background: #fcfcfc;
+		@include flex(center, flex-start, column);
+	}
 	& * {
 		z-index: 3;
 	}
@@ -369,39 +384,6 @@ onMounted(() => {
 			}
 		}
 	}
-	.glow-border {
-		position: absolute;
-		inset: 0;
-		background: repeating-conic-gradient(from var(--a), #3ade58, #3ade58, #24ab3c);
-		border-radius: 16px;
-		animation: rotating 4s linear infinite;
-		z-index: 1;
-		/* Applying rotation animation */
-		&.thinking {
-			background: repeating-conic-gradient(
-				from var(--a),
-				rgb(249, 42, 42),
-				#ff0,
-				#0ff,
-				#f0f,
-				rgb(52, 142, 206)
-			);
-		}
-	}
-	&:after {
-		content: "";
-		position: absolute;
-		width: 99%;
-		height: 99%;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		z-index: 2;
-		border-radius: 16px;
-		background-color: #fff;
-	}
-
-	@include flex(center, flex-start, column);
 	&_element {
 		width: 100%;
 		flex: 1 1 0%;

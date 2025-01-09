@@ -208,6 +208,8 @@ onMounted(() => {
 		background: #fff;
 		&--content {
 			height: 250px;
+			border-radius: 16px;
+			border: 1px solid #d1d1d1;
 			overflow: hidden;
 		}
 		&--btn {
