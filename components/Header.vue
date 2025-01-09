@@ -1,6 +1,5 @@
 <template>
 	<div class="defaultLayouts_header">
-		<el-switch v-model="versionStore.version" active-text="v2" inactive-text="v1" />
 		<el-button class="origin" @click="userDialog = !userDialog"><img src="public/YGPImgLogo.svg" alt="" /></el-button>
 
 		<el-dialog top="0" v-model="userDialog" class="userDialog" transition="custom-dialog" @open="openUserDialog" @close="closeDialog">
@@ -88,8 +87,6 @@
 </template>
 
 <script setup lang="ts">
-import { useVersionStore } from "~/stores/version";
-const versionStore = useVersionStore();
 const free = ref<Number>(30);
 const usage = ref<Number>(40);
 // components
@@ -122,7 +119,7 @@ const closeDialog = () => {
 <style lang="scss">
 .defaultLayouts_header {
 	height: 36px;
-	@include flex(center, space-between);
+	@include flex(center, flex-end);
 	.origin {
 		width: 36px;
 		height: 36px;
