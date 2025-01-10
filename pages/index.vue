@@ -41,7 +41,7 @@
 								<!-- 橫向 -->
 								<client-only v-if="styleType === 2">
 									<Swiper :slides-per-view="'auto'" :space-between="10">
-										<swiper-slide v-for="list,listIndex in item.list" :key="listIndex" class="taskList_item" @click="clickTaskItem(item.list, list)" :class="{selected:hasBeenSelected(list)}">
+										<swiper-slide v-for="list,listIndex in item.list" :key="listIndex" class="taskList_item" @click="clickTaskItem(item.list, list, item.title)" :class="{selected:hasBeenSelected(list)}">
 											<template v-if="!list.edit">
 												<div class="taskList_item--header">
 													<p>{{ list.title }}</p>
@@ -74,7 +74,7 @@
 								</client-only>
 								<!--列表-->
 								<template v-if="styleType === 1">
-									<div v-for="list,listIndex in item.list" :key="listIndex" class="taskList_item" @click="clickTaskItem(item.list, list)" :class="{selected:hasBeenSelected(list)}">
+									<div v-for="list,listIndex in item.list" :key="listIndex" class="taskList_item" @click="clickTaskItem(item.list, list, item.title)" :class="{selected:hasBeenSelected(list)}">
 										<template v-if="!list.edit">
 											<div class="taskList_item--header">
 												<p>{{ list.title }}</p>
@@ -113,7 +113,7 @@
 		<div class="dashboard_ygpAi">
 			<Header />
 			<div class="dashboard_ygpAi--Ai">
-				<DialogBox />
+				<DialogBox :taskContentClick="taskContentClick" />
 			</div>
 		</div>
 	</div>
@@ -149,17 +149,17 @@ const taskList = ref<any>([
 	},
 	{
 		id: '2',
-		title: '產品瑕疵或損壞',
+		title: '客訴事件',
 		list: [
 			{
 				id: '2-1',
-				title: '功能不如預期',
-				content: 'Inside the textInside the textInside the textInside the textInside the textInside the text'
+				title: '分析退費相關問題',
+				content: '著重在退費的客訴分析。'
 			},
 			{
 				id: '2-2',
-				title: '功能不如預期',
-				content: 'Inside the textInside the textInside the textInside the textInside the textInside the text'
+				title: '分析退費相關問題',
+				content: '著重在退費的客訴分析。'
 			}
 		]
 	}
@@ -174,23 +174,24 @@ const addTask = (item:any) => {
 	}
 	item.list.push(obj)
 }
-const clickTaskItem = (list:any, item:any) => {
+const clickTaskItem = (list:any, item:any, category:any) => {
+	item.category = category
 	// 檢查是否已經選擇了該項目
-	const hasIndex = taskContentClick.value.findIndex((id: any) => id === item.id);
+	const hasIndex = taskContentClick.value.findIndex((task: any) => task.id === item.id);
 	if (hasIndex !== -1) {
 		taskContentClick.value.splice(hasIndex, 1);
 	} else {
 		list.forEach((task: any) => {
-			const index = taskContentClick.value.findIndex((id: any) => id === task.id);
+			const index = taskContentClick.value.findIndex((val: any) => val.id === task.id);
 			if (index !== -1) {
 				taskContentClick.value.splice(index, 1);
 			}
 		});
-		taskContentClick.value.push(item.id);
+		taskContentClick.value.push(item);
 	}
 }
 const hasBeenSelected = (item:any) => {
-	const hasOne = taskContentClick.value.some((value:any) => value === item.id)
+	const hasOne = taskContentClick.value.some((task:any) => task.id === item.id)
 	return hasOne
 }
 const editTaskItem = (item:any) => {
