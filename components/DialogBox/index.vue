@@ -43,6 +43,13 @@
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from "uuid";
+const props = defineProps({
+	taskContentClick:{
+		type: Array,
+		required: true
+	}
+})
+
 const questionDialog = ref([
 	{
 		type: 0,
@@ -88,10 +95,21 @@ const pushMessage = async (message: string) => {
 	});
 	const key = await importKey();
 	const dialogHash = `${uuid.value}-${Date.now()}`;
-	const dataObject = {
+	const dataObject:any = {
 		uuid: uuid.value,
 		dialogHash
 	};
+	// === 添加Task === //
+	const tasksList = props.taskContentClick || [];
+	const dataList = tasksList.map((item: any) => {
+		return {
+			category: item.category,
+			title: item.title,
+			description: item.content
+		};
+	});
+	dataObject.tasks = dataList || [];
+	// ==> 送出
 	const encryptedData = await encryptData(key, dataObject);
 	const wsUrl = config.public.wsUrl;
 	socket.value = new WebSocket(`${wsUrl}/${encryptedData}`);
@@ -301,6 +319,11 @@ const handleShiftEnter = (event: any) => {
 const handleFocus = () => {
 	isFocused.value = true;
 };
+
+
+// watch(props.taskContentClick, (newValue) => {
+//   console.log("newValue", newValue);
+// }, {immediate: true});
 
 onMounted(() => {
 	uuid.value = uuidv4();
