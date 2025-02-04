@@ -12,12 +12,22 @@
 						<el-button v-else @click="resetFQA('question', item)">
 							<img src="~/public/icon/icons_reset.png" alt="" />
 						</el-button>
-						<el-switch v-model="item.show" style="--el-switch-on-color: #1b6fee; --el-switch-off-color: #e1e1e1" @change="saveFQA(item)" />
+						<el-switch
+							v-model="item.show"
+							style="--el-switch-on-color: #1b6fee; --el-switch-off-color: #e1e1e1"
+							@change="saveFQA(item)"
+						/>
 					</div>
 				</div>
 				<div class="questionItem_content">
 					<p v-if="!item.lockQ" class="text">{{ item.question }}</p>
-					<el-input v-else v-model="item.question" type="textarea" resize="none" :autosize="{ minRows: 1, maxRows: 4 }" />
+					<el-input
+						v-else
+						v-model="item.question"
+						type="textarea"
+						resize="none"
+						:autosize="{ minRows: 1, maxRows: 4 }"
+					/>
 				</div>
 			</div>
 			<!-- Anwer -->
@@ -35,7 +45,13 @@
 				</div>
 				<div class="questionItem_content">
 					<p v-if="!item.lockA" class="text">{{ item.anwer }}</p>
-					<el-input v-else v-model="item.anwer" type="textarea" resize="none" :autosize="{ minRows: 1, maxRows: 4 }" />
+					<el-input
+						v-else
+						v-model="item.anwer"
+						type="textarea"
+						resize="none"
+						:autosize="{ minRows: 1, maxRows: 4 }"
+					/>
 				</div>
 			</div>
 			<div v-if="item.lockA || item.lockQ" class="questionItem_btn">
@@ -64,9 +80,9 @@ const apiList = ref<any>([
 		resetQuestion: "如何註冊帳號？",
 		resetAnswer: "點選右上角「註冊」按鈕，填寫基本資料即可完成註冊。",
 		showFrontstage: true
-	},
-])
-const FQAList = ref<any>([])
+	}
+]);
+const FQAList = ref<any>([]);
 
 const getDataList = async () => {
 	const arr = [...apiList.value];
@@ -100,7 +116,7 @@ const resetFQA = (type: any, item: any) => {
 
 onMounted(() => {
 	getDataList();
-})
+});
 </script>
 
 <style lang="scss">

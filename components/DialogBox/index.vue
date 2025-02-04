@@ -3,11 +3,13 @@
 		<div class="CMPT-dialogBox_outerLayer">
 			<div ref="dialogBoxElement" class="CMPT-dialogBox_element" @scroll="handleScroll">
 				<div class="CMPT-dialogBox_element--body">
-					<DialogBoxQuestionDialog
-						:questionDialog="questionDialog"
-						:isLoading="isLoading"
-						:flowStatus="flowStatus"
-					/>
+					<ClientOnly>
+						<DialogBoxQuestionDialog
+							:questionDialog="questionDialog"
+							:isLoading="isLoading"
+							:flowStatus="flowStatus"
+						/>
+					</ClientOnly>
 				</div>
 			</div>
 			<div class="CMPT-dialogBox_inputArea">
@@ -37,6 +39,7 @@
 					</el-button>
 				</div>
 			</div>
+			<div class="CMPT-dialogBox--text">YGpilot 可能會提供不準確的資訊。請查核重要資訊。</div>
 		</div>
 	</div>
 </template>
@@ -44,13 +47,13 @@
 <script setup lang="ts">
 import { v4 as uuidv4 } from "uuid";
 const props = defineProps({
-	taskContentClick:{
+	taskContentClick: {
 		type: Array,
-		required: true
+		required: false
 	}
-})
+});
 
-const questionDialog = ref([
+const questionDialog = ref<any>([
 	{
 		type: 0,
 		content: "您好請問有什麼能夠協助您"
@@ -95,12 +98,13 @@ const pushMessage = async (message: string) => {
 	});
 	const key = await importKey();
 	const dialogHash = `${uuid.value}-${Date.now()}`;
-	const dataObject:any = {
+	const dataObject: any = {
 		uuid: uuid.value,
 		dialogHash
 	};
 	// === 添加Task === //
 	const tasksList = props.taskContentClick || [];
+	console.log("tasksList", tasksList);
 	const dataList = tasksList.map((item: any) => {
 		return {
 			category: item.category,
@@ -320,7 +324,6 @@ const handleFocus = () => {
 	isFocused.value = true;
 };
 
-
 // watch(props.taskContentClick, (newValue) => {
 //   console.log("newValue", newValue);
 // }, {immediate: true});
@@ -376,7 +379,7 @@ onMounted(() => {
 		background: repeating-conic-gradient(from var(--a), #3ade58, #3ade58, #24ab3c);
 		animation: rotating 4s linear infinite;
 	}
-	&_outerLayer{
+	&_outerLayer {
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
@@ -480,6 +483,13 @@ onMounted(() => {
 				flex-shrink: 0;
 			}
 		}
+	}
+	&--text {
+		width: 100%;
+		font-size: 12px;
+		color: #999;
+		padding: 0 10px;
+		margin: 10px 0;
 	}
 	// iconButton
 	.el-button.icon {

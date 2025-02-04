@@ -1,8 +1,17 @@
 <template>
 	<div class="defaultLayouts_header">
-		<el-button class="origin" @click="userDialog = !userDialog"><img src="public/YGPImgLogo.svg" alt="" /></el-button>
+		<el-button class="origin" @click="userDialog = !userDialog"
+			><img src="public/YGPImgLogo.svg" alt=""
+		/></el-button>
 
-		<el-dialog top="0" v-model="userDialog" class="userDialog" transition="custom-dialog" @open="openUserDialog" @close="closeDialog">
+		<el-dialog
+			top="0"
+			v-model="userDialog"
+			class="userDialog"
+			transition="custom-dialog"
+			@open="openUserDialog"
+			@close="closeDialog"
+		>
 			<div class="userDialog_header">
 				<el-button class="origin" @click="userDialog = false">
 					<el-icon><CloseBold /></el-icon>
@@ -95,7 +104,11 @@ import systemPolicy from "@/components/UserSettings/SystemPolicy.vue";
 import intCustomerService from "~/components/UserSettings/IntCustomerService.vue";
 const settingsList = ref([
 	{ name: "一般", icon: "/icon/icons_setting.png", components: markRaw(general) },
-	{ name: "個人化(智能客服)", icon: "/icon/user_icon.svg", components: markRaw(intCustomerService) },
+	{
+		name: "個人化(智能客服)",
+		icon: "/icon/user_icon.svg",
+		components: markRaw(intCustomerService)
+	},
 	{ name: "系統政策", icon: "/icon/icons_setting.png", components: markRaw(systemPolicy) }
 ]);
 const settingsClick = ref<any>(null);

@@ -6,7 +6,12 @@
 					{{ item.label }}
 				</p>
 				<el-select v-if="item.type === 1" v-model="item.theme" placeholder="">
-					<el-option v-for="(option, index) in item.options" :key="index" :label="option.label" :value="option.value" />
+					<el-option
+						v-for="(option, index) in item.options"
+						:key="index"
+						:label="option.label"
+						:value="option.value"
+					/>
 				</el-select>
 				<el-button v-else-if="item.type === 2" class="origin" @click="handleButtonClick(item)">
 					{{ item.btnText }}

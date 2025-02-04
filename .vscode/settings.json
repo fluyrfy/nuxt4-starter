@@ -1,7 +1,9 @@
 {
-	"editor.defaultFormatter": "esbenp.prettier-vscode",
-	"editor.formatOnSave": true,
-	"editor.codeActionsOnSave": {
-		"source.fixAll.eslint": "explicit"
-	}
+	"editor.formatOnSave": true, // 每次保存时自动格式化
+	"editor.defaultFormatter": "esbenp.prettier-vscode", // 设置 Prettier 为默认格式化工具
+	// "files.autoSave": "onWindowChange", // 自动保存文件
+	// "files.autoSaveDelay": 1000,
+	"[vue]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
+	} // 设置自动保存延迟（1秒）
 }
