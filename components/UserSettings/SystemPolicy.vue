@@ -1,12 +1,12 @@
 <template>
-	<div class="userSettingsSystemPolicy">
-		<div v-html="systemPolicyText" />
-	</div>
+  <div class="userSettingsSystemPolicy">
+    <div v-html="systemPolicyText" />
+  </div>
 </template>
 
 <script setup lang="ts">
 const systemPolicyText = ref<string>(
-	`
+  `
 <h5>1. 引言</h5>
   <h6>1.1 目的與範圍</h6>
   <p>本準則旨在幫助使用者了解並有效使用本AI系統。該系統的主要功能包括搜索和創建表單，旨在提升業務流程的效率。</p>
@@ -118,33 +118,33 @@ const systemPolicyText = ref<string>(
     <li>精確搜尋：指使用明確地搜尋條件進行的搜尋。</li>
     <li>雙重驗證：指使用兩種不同的驗證方法來增加安全性。</li>
   </ul>
-`
-);
+`,
+)
 </script>
 
 <style lang="scss">
 .userSettingsSystemPolicy {
-	h5,
-	h6 {
-		color: #2f2f2f;
-	}
-	h6 {
-		padding-left: 16px;
-		margin: 6px 0;
-	}
-	p {
-		color: #7e7e7e;
-		padding-left: 26px;
-		margin: 6px 0;
-	}
-	ul {
-		list-style: disc inside;
-		padding-left: 26px;
-		li {
-			font-size: 14px;
-			color: #7e7e7e;
-			margin: 6px 0;
-		}
-	}
+  h5,
+  h6 {
+    color: #2f2f2f;
+  }
+  h6 {
+    padding-left: 16px;
+    margin: 6px 0;
+  }
+  p {
+    color: #7e7e7e;
+    padding-left: 26px;
+    margin: 6px 0;
+  }
+  ul {
+    list-style: disc inside;
+    padding-left: 26px;
+    li {
+      font-size: 14px;
+      color: #7e7e7e;
+      margin: 6px 0;
+    }
+  }
 }
 </style>

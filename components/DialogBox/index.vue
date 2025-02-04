@@ -10,11 +10,13 @@
         @scroll="handleScroll"
       >
         <div class="CMPT-dialogBox_element--body">
-          <DialogBoxQuestionDialog
-            :questionDialog="questionDialog"
-            :isLoading="isLoading"
-            :flowStatus="flowStatus"
-          />
+          <ClientOnly>
+            <DialogBoxQuestionDialog
+              :questionDialog="questionDialog"
+              :isLoading="isLoading"
+              :flowStatus="flowStatus"
+            />
+          </ClientOnly>
         </div>
       </div>
       <div class="CMPT-dialogBox_inputArea">
@@ -50,21 +52,23 @@
           </el-button>
         </div>
       </div>
+      <div class="CMPT-dialogBox--text">
+        YGpilot 可能會提供不準確的資訊。請查核重要資訊。
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { v4 as uuidv4 } from "uuid";
-import mermaid from "mermaid";
+import { v4 as uuidv4 } from 'uuid'
 const props = defineProps({
-	taskContentClick:{
-		type: Array,
-		required: true
-	}
+  taskContentClick: {
+    type: Array,
+    required: false,
+  },
 })
 
-const questionDialog = ref([
+const questionDialog = ref<any>([
   {
     type: 0,
     content: '您好請問有什麼能夠協助您',
@@ -87,49 +91,50 @@ const config = useRuntimeConfig()
 
 // 使用者輸入訊息(推送)
 const pushMessage = async (message: string) => {
-	if (!message || message.trim().length === 0) {
-		return;
-	}
-	const messageObj = {
-		type: 1,
-		content: message
-	};
-	questionDialog.value.push(messageObj);
-	isLoading.value = true;
-	const resObj = {
-		type: 0,
-		content: ""
-	};
-	questionDialog.value.push(resObj);
-	isFocused.value = false;
-	isThinking.value = true;
-	input.value = "";
-	nextTick(() => {
-		scrollBottom();
-	});
-	const key = await importKey();
-	const dialogHash = `${uuid.value}-${Date.now()}`;
-	const dataObject:any = {
-		uuid: uuid.value,
-		dialogHash
-	};
-	// === 添加Task === //
-	const tasksList = props.taskContentClick || [];
-	const dataList = tasksList.map((item: any) => {
-		return {
-			category: item.category,
-			title: item.title,
-			description: item.content
-		};
-	});
-	dataObject.tasks = dataList || [];
-	// ==> 送出
-	const encryptedData = await encryptData(key, dataObject);
-	const wsUrl = config.public.wsUrl;
-	socket.value = new WebSocket(`${wsUrl}/${encryptedData}`);
-	if (socket.value) {
-		socket.value.onopen = async () => {
-			const question = await encryptData(key, message);
+  if (!message || message.trim().length === 0) {
+    return
+  }
+  const messageObj = {
+    type: 1,
+    content: message,
+  }
+  questionDialog.value.push(messageObj)
+  isLoading.value = true
+  const resObj = {
+    type: 0,
+    content: '',
+  }
+  questionDialog.value.push(resObj)
+  isFocused.value = false
+  isThinking.value = true
+  input.value = ''
+  nextTick(() => {
+    scrollBottom()
+  })
+  const key = await importKey()
+  const dialogHash = `${uuid.value}-${Date.now()}`
+  const dataObject: any = {
+    uuid: uuid.value,
+    dialogHash,
+  }
+  // === 添加Task === //
+  const tasksList = props.taskContentClick || []
+  console.log('tasksList', tasksList)
+  const dataList = tasksList.map((item: any) => {
+    return {
+      category: item.category,
+      title: item.title,
+      description: item.content,
+    }
+  })
+  dataObject.tasks = dataList || []
+  // ==> 送出
+  const encryptedData = await encryptData(key, dataObject)
+  const wsUrl = config.public.wsUrl
+  socket.value = new WebSocket(`${wsUrl}/${encryptedData}`)
+  if (socket.value) {
+    socket.value.onopen = async () => {
+      const question = await encryptData(key, message)
 
       const obj = {
         question,
@@ -160,15 +165,13 @@ const pushMessage = async (message: string) => {
         // 	});
         // }
       }
-      socket.value.onclose = async function () {
-        console.log('socket close')
-        await renderMermaidBlocks()
+      socket.value.onclose = function () {
         isThinking.value = false
         if (
           questionDialog.value[questionDialog.value.length - 1].content
             .length == 0
         ) {
-          if (!manualReload.value) {
+          if (!manualReload) {
             alert('發生意外錯誤，請重試')
             location.reload()
           }
@@ -179,11 +182,6 @@ const pushMessage = async (message: string) => {
   }
 }
 
-const renderMermaidBlocks = async () => {
-  await mermaid.run({
-    querySelector: 'code.language-mermaid',
-  })
-}
 const closeWebSocket = () => {
   manualReload.value = true
   if (socket.value) {
@@ -363,22 +361,12 @@ const handleFocus = () => {
   isFocused.value = true
 }
 
-
-// watch(props.taskContentClick, (newValue) => {
-//   console.log("newValue", newValue);
-// }, {immediate: true});
-
-
 // watch(props.taskContentClick, (newValue) => {
 //   console.log("newValue", newValue);
 // }, {immediate: true});
 
 onMounted(() => {
   uuid.value = uuidv4()
-  mermaid.initialize({
-    startOnLoad: true,
-    theme: 'default',
-  })
   nextTick(() => {
     if (textareaRef.value) {
       textareaRef.value.focus()
@@ -538,6 +526,13 @@ onMounted(() => {
       }
     }
   }
+  &--text {
+    width: 100%;
+    font-size: 12px;
+    color: #999;
+    padding: 0 10px;
+    margin: 10px 0;
+  }
   // iconButton
   .el-button.icon {
     width: 26px;
@@ -554,12 +549,6 @@ onMounted(() => {
     }
     &:hover {
       background-color: transparent;
-    }
-  }
-  .language-mermaid {
-    display: flex;
-    * {
-      margin: 0 auto;
     }
   }
 }
