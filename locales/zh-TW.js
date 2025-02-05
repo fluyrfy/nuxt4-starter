@@ -24,4 +24,8 @@ export default {
   workspaceSpan: '你可以使用組織或公司的名稱。保持簡單。',
   userImg: '圖示',
   uploadPictures: '上傳圖片。它將顯示在側邊欄和通知中。',
+  addPersonnelLink: '新增人員的邀請連結',
+  copyLink: '複製連結',
+  member: '成員',
+  enterToSearch: '輸入以搜尋...',
 }

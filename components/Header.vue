@@ -106,6 +106,7 @@ import general from '@/components/UserSettings/General.vue'
 import systemPolicy from '@/components/UserSettings/SystemPolicy.vue'
 import intCustomerService from '~/components/UserSettings/IntCustomerService.vue'
 import notify from '@/components/UserSettings/Notify.vue'
+import personnel from '@/components/UserSettings/Personnel.vue'
 const settingsList = ref([
   {
     name: '設定',
@@ -120,7 +121,7 @@ const settingsList = ref([
   {
     name: '人員',
     icon: '/icon/icons_personnel.svg',
-    // components: markRaw(general),
+    components: markRaw(personnel),
   },
   {
     name: '個人化(智能客服)',
