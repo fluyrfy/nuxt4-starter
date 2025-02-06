@@ -1,5 +1,40 @@
 <template>
   <div class="defaultLayouts_header">
+    <el-popover
+      placement="bottom-end"
+      trigger="click"
+      popper-class="notificationPopover"
+      :width="400"
+    >
+      <template #reference>
+        <el-button class="notification">
+          <div class="notification_img new">
+            <img src="public/icon/icons_notification-grey.svg" alt="" />
+          </div>
+        </el-button>
+      </template>
+      <div class="notificationBar">
+        <div class="notificationBar_item">
+          <div class="notificationBar_item--icon">
+            <img src="public/icon/icons_setting.svg" alt="" />
+          </div>
+          <div class="notificationBar_item--content">
+            異地登入警告，帳戶異常或風險通知。
+          </div>
+          <div class="notificationBar_item--date">2025/01/23</div>
+        </div>
+        <div class="notificationBar_item">
+          <div class="notificationBar_item--icon">
+            <img src="public/icon/icons_setting.svg" alt="" />
+          </div>
+          <div class="notificationBar_item--content">
+            我們發現系統部分功能目前異常或無法正常使用，可能對您的操作造成影響。我們的技術團隊正在全力修復中，請您耐心等待。如果您有緊急需求或其他問題，請隨時聯繫客服協助。我們對此帶來的不便深表歉意，感謝您的理解與配合。
+          </div>
+          <div class="notificationBar_item--date">2025/01/23</div>
+        </div>
+        <p class="notificationBar_span">七天前</p>
+      </div>
+    </el-popover>
     <el-button class="origin" @click="userDialog = !userDialog"
       ><img src="public/YGPImgLogo.svg" alt=""
     /></el-button>
@@ -168,6 +203,27 @@ const closeDialog = () => {
     img {
       max-width: 100%;
       max-height: 100%;
+    }
+  }
+  .el-button.notification {
+    width: auto;
+    padding: 6px 25px;
+    border-radius: 30px;
+    background: #eaf2f8;
+    .notification_img.new {
+      position: relative;
+      @include flex;
+      padding-right: 5px;
+      &::before {
+        content: '';
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #ec1c1f;
+        position: absolute;
+        top: 0;
+        right: 0;
+      }
     }
   }
   .el-overlay.custom-dialog {
@@ -460,6 +516,57 @@ const closeDialog = () => {
         -webkit-transform: translateX(0);
         transform: translateX(0);
       }
+    }
+  }
+}
+
+.el-popper.notificationPopover {
+  border-radius: 16px;
+  background: #eaf2f8;
+  padding: 10px;
+  .el-popper__arrow::before {
+    background: #eaf2f8;
+  }
+  .notificationBar {
+    &_span {
+      color: #1b6fee;
+      @include flex(center, flex-end);
+    }
+    &_item {
+      @include flex(flex-start);
+      border-radius: 8px;
+      padding: 5px 5px;
+      margin-bottom: 5px;
+      border: 1px solid #dfdfdf;
+      background: #fbfcfc;
+    }
+    &_item--icon {
+      flex-shrink: 0;
+      padding: 0 10px 0 8px;
+      position: relative;
+      @include flex;
+      &::after {
+        content: '';
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background-color: #ec1c1f;
+        position: absolute;
+        top: 50%;
+        left: 2px;
+        transform: translate(0%, -50%);
+      }
+    }
+    &_item--content {
+      width: 100%;
+      padding: 0 8px;
+      font-size: 14px;
+      color: #81837f;
+    }
+    &_item--date {
+      padding: 0 8px;
+      font-size: 10px;
+      color: #999;
     }
   }
 }
