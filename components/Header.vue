@@ -214,6 +214,7 @@ const closeDialog = () => {
         height: 100%;
         margin-right: 20px;
         overflow: visible;
+        flex-shrink: 0;
       }
       &--content {
         padding: 5px 20px;

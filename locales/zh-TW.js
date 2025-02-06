@@ -28,4 +28,7 @@ export default {
   copyLink: '複製連結',
   member: '成員',
   enterToSearch: '輸入以搜尋...',
+  user: '使用者',
+  settings: '設定',
+  delete: '刪除',
 }
