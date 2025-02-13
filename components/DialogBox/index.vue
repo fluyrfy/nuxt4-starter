@@ -3,6 +3,14 @@
     class="CMPT-dialogBox"
     :class="{ thinking: isThinking, focused: !isFocused && !isThinking }"
   >
+    <div class="CMPT-dialogBox--tool">
+      <el-button>
+        <img src="public/icon/icons_systme.svg" alt="" />
+      </el-button>
+      <el-button @click="closeWebSocket">
+        <img src="public/icon/icons_loop.svg" alt="" />
+      </el-button>
+    </div>
     <div class="CMPT-dialogBox_outerLayer">
       <div
         ref="dialogBoxElement"
@@ -119,15 +127,13 @@ const pushMessage = async (message: string) => {
   }
   // === 添加Task === //
   const tasksList = props.taskContentClick || []
-  console.log('tasksList', tasksList)
-  const dataList = tasksList.map((item: any) => {
-    return {
-      category: item.category,
-      title: item.title,
-      description: item.content,
+  if (tasksList.length > 0) {
+    const item: any = tasksList[0] || {}
+    dataObject.tasks = {
+      topic: item.topic,
+      guidelines: item.guidelines,
     }
-  })
-  dataObject.tasks = dataList || []
+  }
   // ==> 送出
   const encryptedData = await encryptData(key, dataObject)
   const wsUrl = config.public.wsUrl
@@ -434,17 +440,25 @@ onMounted(() => {
   }
   &--tool {
     width: 100%;
-    height: 44px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    padding: 0 5px;
     .el-button {
       width: 24px;
       height: 24px;
       padding: 0;
       border: 0;
       border-radius: 50%;
+      img {
+        filter: grayscale(100%);
+        transition: filter 0.3s ease-in-out;
+      }
       &:hover {
+        img {
+          filter: grayscale(0%);
+        }
         background-color: #54a1f259;
       }
     }
