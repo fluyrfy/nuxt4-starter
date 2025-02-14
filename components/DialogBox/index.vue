@@ -121,9 +121,11 @@ const pushMessage = async (message: string) => {
   })
   const key = await importKey()
   const dialogHash = `${uuid.value}-${Date.now()}`
+  const sessionId = uuid.value
+  const timestamp = Date.now()
   const dataObject = {
-    uuid: uuid.value,
-    dialogHash,
+    sessionId,
+    timestamp,
   }
   const encryptedData = await encryptData(key, dataObject)
   const wsUrl = config.public.wsUrl
