@@ -4,6 +4,14 @@
     :class="{ thinking: isThinking, focused: !isFocused && !isThinking }"
   >
     <div class="CMPT-dialogBox_outerLayer">
+      <div class="CMPT-dialogBox_outerLayer--tool">
+        <el-button>
+          <img src="public/icon/icons_systme.svg" alt="" />
+        </el-button>
+        <el-button @click="closeWebSocket">
+          <img src="public/icon/icons_loop.svg" alt="" />
+        </el-button>
+      </div>
       <div
         ref="dialogBoxElement"
         class="CMPT-dialogBox_element"
@@ -52,7 +60,7 @@
           </el-button>
         </div>
       </div>
-      <div class="CMPT-dialogBox--text">
+      <div class="CMPT-dialogBox--annotation">
         YGpilot 可能會提供不準確的資訊。請查核重要資訊。
       </div>
     </div>
@@ -119,15 +127,13 @@ const pushMessage = async (message: string) => {
   }
   // === 添加Task === //
   const tasksList = props.taskContentClick || []
-  console.log('tasksList', tasksList)
-  const dataList = tasksList.map((item: any) => {
-    return {
-      category: item.category,
-      title: item.title,
-      description: item.content,
+  if (tasksList.length > 0) {
+    const item: any = tasksList[0] || {}
+    dataObject.tasks = {
+      topic: item.topic,
+      guidelines: item.guidelines,
     }
-  })
-  dataObject.tasks = dataList || []
+  }
   // ==> 送出
   const encryptedData = await encryptData(key, dataObject)
   const wsUrl = config.public.wsUrl
@@ -401,53 +407,77 @@ onMounted(() => {
   background: #fcfcfc;
   overflow: hidden;
   position: relative;
-  &.thinking {
-    background: repeating-conic-gradient(
-      from var(--a),
-      rgb(249, 42, 42),
-      #ff0,
-      #0ff,
-      #f0f,
-      rgb(52, 142, 206)
-    );
-    animation: rotating 4s linear infinite;
+  &.thinking,
+  &.focused {
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-conic-gradient(
+        from var(--a),
+        rgb(249, 42, 42),
+        #ff0,
+        #0ff,
+        #f0f,
+        rgb(52, 142, 206)
+      );
+      animation: rotating 4s linear infinite;
+    }
   }
   &.focused {
-    background: repeating-conic-gradient(
-      from var(--a),
-      #3ade58,
-      #3ade58,
-      #24ab3c
-    );
-    animation: rotating 4s linear infinite;
+    &::before {
+      background: repeating-conic-gradient(
+        from var(--a),
+        #3ade58,
+        #3ade58,
+        #24ab3c
+      );
+      animation: rotating 4s linear infinite;
+    }
   }
   &_outerLayer {
     width: 100%;
     height: 100%;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     border-radius: 16px;
     background: #fcfcfc;
+    position: relative;
+    z-index: 1;
+    padding: 0 5px;
     @include flex(center, flex-start, column);
+    &--tool {
+      width: 100%;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      background: #fcfcfc;
+      .el-button {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        img {
+          filter: grayscale(100%);
+          transition: filter 0.3s ease-in-out;
+        }
+        &:hover {
+          img {
+            filter: grayscale(0%);
+          }
+          background-color: #54a1f259;
+        }
+      }
+    }
   }
   & * {
     z-index: 3;
-  }
-  &--tool {
-    width: 100%;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    .el-button {
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: 0;
-      border-radius: 50%;
-      &:hover {
-        background-color: #54a1f259;
-      }
-    }
   }
   &_element {
     width: 100%;
@@ -526,11 +556,10 @@ onMounted(() => {
       }
     }
   }
-  &--text {
+  &--annotation {
     width: 100%;
     font-size: 12px;
     color: #999;
-    padding: 0 10px;
     margin: 10px 0;
   }
   // iconButton
