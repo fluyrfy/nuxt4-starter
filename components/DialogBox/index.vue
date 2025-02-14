@@ -389,7 +389,7 @@ onMounted(() => {
 }
 
 /* Keyframes for the rotating animation */
-@keyframes rotating {
+@keyframes dialogBoxRotating {
   0% {
     --a: 0deg;
   }
@@ -424,7 +424,7 @@ onMounted(() => {
         #f0f,
         rgb(52, 142, 206)
       );
-      animation: rotating 4s linear infinite;
+      animation: dialogBoxRotating 4s linear infinite;
     }
   }
   &.focused {
@@ -435,7 +435,7 @@ onMounted(() => {
         #3ade58,
         #24ab3c
       );
-      animation: rotating 4s linear infinite;
+      animation: dialogBoxRotating 4s linear infinite;
     }
   }
   &_outerLayer {
