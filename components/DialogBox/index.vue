@@ -28,7 +28,7 @@
         </div>
       </div>
       <div class="CMPT-dialogBox_inputArea">
-        <el-button v-if="scrollBtn" class="scrollBtn" @click="scrollBottom">
+        <el-button v-if="scrollBtn" class="scrollBtn" @click="clickScrollBtn()">
           ▶
         </el-button>
 
@@ -91,6 +91,7 @@ const dialogBoxElement = ref<HTMLElement | null>(null)
 const scrollBtn = ref(false)
 const monitorPause = ref(false)
 const isLoading = ref(false)
+const pauseScroll = ref(false)
 const flowStatus = ref('')
 const uuid = ref()
 const socket = ref<any>(null)
@@ -135,6 +136,7 @@ const pushMessage = async (message: string) => {
       guidelines: item.guidelines,
     }
   }
+  pauseScroll.value = false
   // ==> 送出
   const encryptedData = await encryptData(key, dataObject)
   const wsUrl = config.public.wsUrl
@@ -174,6 +176,7 @@ const pushMessage = async (message: string) => {
       }
       socket.value.onclose = function () {
         isThinking.value = false
+        pauseScroll.value = false
         if (
           questionDialog.value[questionDialog.value.length - 1].content
             .length == 0
@@ -317,10 +320,13 @@ const pauseMessage = () => {
   })
   monitorPause.value = false
 }
-
+const clickScrollBtn = () => {
+  pauseScroll.value = false
+  scrollBottom()
+}
 // 滾到底部
 const scrollBottom = () => {
-  if (dialogBoxElement.value) {
+  if (dialogBoxElement.value && !pauseScroll.value) {
     dialogBoxElement.value.scrollTo({
       top: dialogBoxElement.value.scrollHeight,
       behavior: 'smooth', // 平滑滚动
@@ -336,6 +342,7 @@ const handleScroll = (event: any) => {
   // 向上滾動
   if (currentScrollTop < lastScrollTop && bottomVal !== 0) {
     scrollBtn.value = true
+    pauseScroll.value = true
   } else if (bottomVal === 0) {
     scrollBtn.value = false
   }
@@ -379,6 +386,7 @@ onMounted(() => {
       textareaRef.value.focus()
     }
   })
+  // dialogBoxElement.value?.addEventListener('scroll', pauseScroll)
 })
 </script>
 
