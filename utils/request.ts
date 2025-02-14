@@ -1,51 +1,44 @@
-import type { NitroFetchRequest } from 'nitropack'
-import type { FetchOptions } from 'ofetch'
+import type { NitroFetchRequest } from "nitropack";
+import type { FetchOptions } from "ofetch";
 
 interface Params {
-  url: NitroFetchRequest
-  params: FormData | FetchOptions<any> | string | undefined
-  method: 'GET' | 'POST'
-  contentType: string | undefined
-  responseTypeText: 'json'
-  auth: boolean
+	url: NitroFetchRequest;
+	params: FormData | FetchOptions<any> | string | undefined;
+	method: "GET" | "POST";
+	contentType: string | undefined;
+	responseTypeText: "json";
+	auth: boolean;
 }
 
-export async function useCustomApi({
-  method,
-  url,
-  params,
-  contentType,
-  responseTypeText,
-  auth,
-}: Params) {
-  const env = useRuntimeConfig()
-  let userCookie = ref({
-    email: '',
-    token: '',
-    nickname: '',
-  })
-  userCookie = useCookie('user')
-  const requestURL = env.public.API_BASE + url
-  const headers: Ref<{ [key: string]: string }> = ref({})
+export async function useCustomApi({ method, url, params, contentType, responseTypeText, auth }: Params) {
+	const env = useRuntimeConfig();
+	let userCookie = ref({
+		email: "",
+		token: "",
+		nickname: ""
+	});
+	userCookie = useCookie("user");
+	const requestURL = env.public.API_BASE + url;
+	const headers: Ref<{ [key: string]: string }> = ref({});
 
-  if (auth && userCookie.value) {
-    headers.value['yuntek-auth'] = userCookie.value.token
-  }
+	if (auth && userCookie.value) {
+		headers.value["yuntek-auth"] = userCookie.value.token;
+	}
 
-  if (contentType) {
-    headers.value['Content-Type'] = contentType as string
-  }
+	if (contentType) {
+		headers.value["Content-Type"] = contentType as string;
+	}
 
-  try {
-    const data: any = await $fetch(requestURL, {
-      headers: headers.value,
-      method,
-      body: params,
-      responseType: responseTypeText,
-    })
-    return data
-  } catch (error) {
-    console.error('Error occurred:', error)
-    throw new Error('Failed to fetch data from the API')
-  }
+	try {
+		const data = await $fetch(requestURL, {
+			headers: headers.value,
+			method,
+			body: params,
+			responseType: responseTypeText
+		});
+		return data;
+	} catch (error) {
+		console.error("Error occurred:", error);
+		throw new Error("Failed to fetch data from the API");
+	}
 }

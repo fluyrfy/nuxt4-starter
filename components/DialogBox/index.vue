@@ -1,68 +1,56 @@
 <template>
-  <div class="CMPT-dialogBox">
-    <div class="CMPT-dialogBox--tool">
-      <el-button>
-        <img src="public/icon/icons_systme.svg" alt="" />
-      </el-button>
-      <el-button @click="closeWebSocket">
-        <img src="public/icon/icons_loop.svg" alt="" />
-      </el-button>
-    </div>
-    <div
-      v-if="!isFocused"
-      class="glow-border"
-      :class="{ thinking: isThinking }"
-    ></div>
-
-    <div
-      ref="dialogBoxElement"
-      class="CMPT-dialogBox_element"
-      @scroll="handleScroll"
-    >
-      <div class="CMPT-dialogBox_element--body">
-        <DialogBoxQuestionDialog
-          :questionDialog="questionDialog"
-          :isLoading="isLoading"
-          :flowStatus="flowStatus"
-        />
-      </div>
-    </div>
-    <div class="CMPT-dialogBox_inputArea">
-      <el-button
-        v-if="scrollBtn"
-        type="primary"
-        class="scrollBtn"
-        @click="scrollBottom"
+  <div
+    class="CMPT-dialogBox"
+    :class="{ thinking: isThinking, focused: !isFocused && !isThinking }"
+  >
+    <div class="CMPT-dialogBox_outerLayer">
+      <div
+        ref="dialogBoxElement"
+        class="CMPT-dialogBox_element"
+        @scroll="handleScroll"
       >
-        ▶
-      </el-button>
+        <div class="CMPT-dialogBox_element--body">
+          <ClientOnly>
+            <DialogBoxQuestionDialog
+              :questionDialog="questionDialog"
+              :isLoading="isLoading"
+              :flowStatus="flowStatus"
+            />
+          </ClientOnly>
+        </div>
+      </div>
+      <div class="CMPT-dialogBox_inputArea">
+        <el-button v-if="scrollBtn" class="scrollBtn" @click="scrollBottom">
+          ▶
+        </el-button>
 
-      <div class="inputArea">
-        <el-button class="icon">
-          <img src="~/public/icon/explain_icon.svg" alt="" />
-        </el-button>
-        <el-input
-          ref="textareaRef"
-          v-model="input"
-          :autosize="{ minRows: 1, maxRows: 8 }"
-          type="textarea"
-          resize="none"
-          :placeholder="'Send a message about KEIAN'"
-          @keydown="handleShiftEnter"
-          @keydown.enter.prevent
-          @focus="handleFocus"
-          class="textareaElement"
-        />
-        <el-button
-          v-if="!monitorPause"
-          class="icon"
-          @click="pushMessage(input)"
-        >
-          <img src="~/public/icon/sendOut.svg" alt="" />
-        </el-button>
-        <el-button v-else class="icon" @click="pauseMessage()">
-          <img src="~/public/icon/pause-circle.svg" alt="" />
-        </el-button>
+        <div class="inputArea">
+          <el-button class="icon">
+            <img src="~/public/icon/explain_icon.svg" alt="" />
+          </el-button>
+          <el-input
+            ref="textareaRef"
+            v-model="input"
+            :autosize="{ minRows: 1, maxRows: 8 }"
+            type="textarea"
+            resize="none"
+            :placeholder="'Send a message'"
+            @keydown="handleShiftEnter"
+            @keydown.enter.prevent
+            @focus="handleFocus"
+            class="textareaElement"
+          />
+          <el-button
+            v-if="!monitorPause"
+            class="icon"
+            @click="pushMessage(input)"
+          >
+            <img src="~/public/icon/sendOut.svg" alt="" />
+          </el-button>
+          <el-button v-else class="icon" @click="pauseMessage()">
+            <img src="~/public/icon/pause-circle.svg" alt="" />
+          </el-button>
+        </div>
       </div>
       <div class="CMPT-dialogBox--text">
         YGpilot 可能會提供不準確的資訊。請查核重要資訊。
@@ -72,12 +60,18 @@
 </template>
 
 <script setup lang="ts">
-import { useVersionStore } from '~/stores/version'
 import { v4 as uuidv4 } from 'uuid'
-const questionDialog = ref([
+const props = defineProps({
+  taskContentClick: {
+    type: Array,
+    required: false,
+  },
+})
+
+const questionDialog = ref<any>([
   {
     type: 0,
-    content: '今天需要什麼協助呢!?',
+    content: '您好請問有什麼能夠協助您',
   },
 ])
 const manualReload = ref(false)
@@ -94,8 +88,6 @@ const uuid = ref()
 const socket = ref<any>(null)
 let lastScrollTop = 0
 const config = useRuntimeConfig()
-
-const versionStore = useVersionStore()
 
 // 使用者輸入訊息(推送)
 const pushMessage = async (message: string) => {
@@ -121,12 +113,22 @@ const pushMessage = async (message: string) => {
   })
   const key = await importKey()
   const dialogHash = `${uuid.value}-${Date.now()}`
-  const sessionId = uuid.value
-  const timestamp = Date.now()
-  const dataObject = {
-    sessionId,
-    timestamp,
+  const dataObject: any = {
+    uuid: uuid.value,
+    dialogHash,
   }
+  // === 添加Task === //
+  const tasksList = props.taskContentClick || []
+  console.log('tasksList', tasksList)
+  const dataList = tasksList.map((item: any) => {
+    return {
+      category: item.category,
+      title: item.title,
+      description: item.content,
+    }
+  })
+  dataObject.tasks = dataList || []
+  // ==> 送出
   const encryptedData = await encryptData(key, dataObject)
   const wsUrl = config.public.wsUrl
   socket.value = new WebSocket(`${wsUrl}/${encryptedData}`)
@@ -156,12 +158,12 @@ const pushMessage = async (message: string) => {
           })
           isThinking.value = false
         }
-        if (data.suggested_questions?.length > 0) {
-          showSuggestedQuestions(data.suggested_questions)
-          nextTick(() => {
-            scrollBottom()
-          })
-        }
+        // if (data.suggested_questions?.length > 0) {
+        // 	showSuggestedQuestions(data.suggested_questions);
+        // 	nextTick(() => {
+        // 		scrollBottom();
+        // 	});
+        // }
       }
       socket.value.onclose = function () {
         isThinking.value = false
@@ -359,6 +361,10 @@ const handleFocus = () => {
   isFocused.value = true
 }
 
+// watch(props.taskContentClick, (newValue) => {
+//   console.log("newValue", newValue);
+// }, {immediate: true});
+
 onMounted(() => {
   uuid.value = uuidv4()
   nextTick(() => {
@@ -370,13 +376,6 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-// flex
-@mixin flex($align: center, $justify: center, $direction: row) {
-  display: flex;
-  align-items: $align;
-  justify-content: $justify;
-  flex-direction: $direction;
-}
 @property --a {
   syntax: '<angle>';
   inherits: false;
@@ -395,13 +394,41 @@ onMounted(() => {
 }
 
 .CMPT-dialogBox {
-  position: relative;
   width: 100%;
   height: 100%;
+  padding: 5px;
+  border-radius: 16px;
   background: #fcfcfc;
   overflow: hidden;
-  border-radius: 16px;
-  padding: 0 5px 10px 5px;
+  position: relative;
+  &.thinking {
+    background: repeating-conic-gradient(
+      from var(--a),
+      rgb(249, 42, 42),
+      #ff0,
+      #0ff,
+      #f0f,
+      rgb(52, 142, 206)
+    );
+    animation: rotating 4s linear infinite;
+  }
+  &.focused {
+    background: repeating-conic-gradient(
+      from var(--a),
+      #3ade58,
+      #3ade58,
+      #24ab3c
+    );
+    animation: rotating 4s linear infinite;
+  }
+  &_outerLayer {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fcfcfc;
+    @include flex(center, flex-start, column);
+  }
   & * {
     z-index: 3;
   }
@@ -411,7 +438,6 @@ onMounted(() => {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    padding: 0 5px;
     .el-button {
       width: 24px;
       height: 24px;
@@ -423,50 +449,11 @@ onMounted(() => {
       }
     }
   }
-  .glow-border {
-    position: absolute;
-    inset: 0;
-    background: repeating-conic-gradient(
-      from var(--a),
-      #3ade58,
-      #3ade58,
-      #24ab3c
-    );
-    border-radius: 16px;
-    animation: rotating 4s linear infinite;
-    z-index: 1;
-    /* Applying rotation animation */
-    &.thinking {
-      background: repeating-conic-gradient(
-        from var(--a),
-        rgb(249, 42, 42),
-        #ff0,
-        #0ff,
-        #f0f,
-        rgb(52, 142, 206)
-      );
-    }
-  }
-  &:after {
-    content: '';
-    position: absolute;
-    width: 99%;
-    height: 99%;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 2;
-    border-radius: 16px;
-    background-color: #fff;
-  }
-
-  @include flex(center, flex-start, column);
   &_element {
     width: 100%;
     flex: 1 1 0%;
     overflow: auto;
     position: relative;
-    padding: 0 5px 0 0;
     &::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -474,7 +461,7 @@ onMounted(() => {
       background: transparent;
     }
     &::-webkit-scrollbar-thumb {
-      background: #c5c5c579;
+      background: #c5c5c5af;
       border-radius: 8px;
     }
     &--body {
@@ -482,9 +469,10 @@ onMounted(() => {
       margin: 0 auto;
     }
   }
-  .scrollBtn {
+  .el-button.scrollBtn {
     width: 30px;
     height: 30px;
+    min-height: 30px;
     position: absolute;
     left: 50%;
     top: -30px;
@@ -536,10 +524,6 @@ onMounted(() => {
         min-height: 36px;
         flex-shrink: 0;
       }
-    }
-    .text {
-      color: #adadad;
-      margin-top: 6px;
     }
   }
   &--text {
