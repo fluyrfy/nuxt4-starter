@@ -3,14 +3,14 @@
     class="CMPT-dialogBox"
     :class="{ thinking: isThinking, focused: !isFocused && !isThinking }"
   >
-    <div class="CMPT-dialogBox--tool">
+    <!-- <div class="CMPT-dialogBox--tool">
       <el-button>
         <img src="public/icon/icons_systme.svg" alt="" />
       </el-button>
       <el-button @click="closeWebSocket">
         <img src="public/icon/icons_loop.svg" alt="" />
       </el-button>
-    </div>
+    </div> -->
     <div class="CMPT-dialogBox_outerLayer">
       <div
         ref="dialogBoxElement"
@@ -439,31 +439,31 @@ onMounted(() => {
   & * {
     z-index: 3;
   }
-  &--tool {
-    width: 100%;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 0 5px;
-    .el-button {
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: 0;
-      border-radius: 50%;
-      img {
-        filter: grayscale(100%);
-        transition: filter 0.3s ease-in-out;
-      }
-      &:hover {
-        img {
-          filter: grayscale(0%);
-        }
-        background-color: #54a1f259;
-      }
-    }
-  }
+  // &--tool {
+  //   width: 100%;
+  //   height: 36px;
+  //   display: flex;
+  //   align-items: center;
+  //   justify-content: flex-end;
+  //   padding: 0 5px;
+  //   .el-button {
+  //     width: 24px;
+  //     height: 24px;
+  //     padding: 0;
+  //     border: 0;
+  //     border-radius: 50%;
+  //     img {
+  //       filter: grayscale(100%);
+  //       transition: filter 0.3s ease-in-out;
+  //     }
+  //     &:hover {
+  //       img {
+  //         filter: grayscale(0%);
+  //       }
+  //       background-color: #54a1f259;
+  //     }
+  //   }
+  // }
   &_element {
     width: 100%;
     flex: 1 1 0%;
