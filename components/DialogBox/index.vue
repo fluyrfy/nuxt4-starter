@@ -120,10 +120,11 @@ const pushMessage = async (message: string) => {
     scrollBottom()
   })
   const key = await importKey()
-  const dialogHash = `${uuid.value}-${Date.now()}`
+  const sessionId = uuid.value
+  const timestamp = Date.now()
   const dataObject: any = {
-    uuid: uuid.value,
-    dialogHash,
+    sessionId,
+    timestamp,
   }
   // === 添加Task === //
   const tasksList = props.taskContentClick || []
