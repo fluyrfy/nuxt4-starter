@@ -68,3 +68,4 @@ export default defineNuxtConfig({
 	plugins: ["~/plugins/vh.client.js", "~/plugins/element-plus.ts"],
 	devtools: { enabled: true }
 });
+      API_BASE: process.env.API_BASE || 'http://localhost:18187',

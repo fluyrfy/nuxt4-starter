@@ -5,7 +5,9 @@
   >
     <div class="CMPT-dialogBox_outerLayer">
       <div class="CMPT-dialogBox_outerLayer--tool">
-        <el-button>
+        <el-button
+          @click="createSnapshot"
+        >
           <img src="public/icon/icons_systme.svg" alt="" />
         </el-button>
         <el-button @click="closeWebSocket">
@@ -69,6 +71,9 @@
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid'
+import { ElLoading } from 'element-plus'
+
+const emit = defineEmits(['get-guidelines-list'])
 const props = defineProps({
   taskContentClick: {
     type: Array,
@@ -97,6 +102,29 @@ const uuid = ref()
 const socket = ref<any>(null)
 let lastScrollTop = 0
 const config = useRuntimeConfig()
+
+// 會話摘要提示詞
+const createSnapshot = async () => {
+  if (uuid.value) {
+    const loadingInstance = ElLoading.service({
+      lock: true,
+      text: '正在生成提示詞...',
+      background: 'rgba(0, 0, 0, 0.7)',
+    })
+    try {
+      const obj = {
+        user_id: 1,
+        session_id: uuid.value,
+      }
+      const res = await frontendApi().snapshot_create(obj)
+
+      emit('get-guidelines-list')
+    } catch {
+    } finally {
+      loadingInstance.close()
+    }
+  }
+}
 
 // 使用者輸入訊息(推送)
 const pushMessage = async (message: string) => {

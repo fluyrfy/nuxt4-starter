@@ -130,7 +130,20 @@ export const frontendApi = () => {
   const guidelines_create = async (obj: any) => {
     const ApiObj = {
       method: 'POST' as 'POST',
-      url: '/guidelines/create',
+      url: '/guidelines',
+      params: obj,
+      contentType: undefined,
+      responseTypeText: 'json' as 'json',
+      auth: false,
+    }
+    const res = await useCustomApi(ApiObj)
+    return res
+  }
+  // 會話摘要提示詞
+  const snapshot_create = async (obj: any) => {
+    const ApiObj = {
+      method: 'POST' as 'POST',
+      url: '/snapshot',
       params: obj,
       contentType: undefined,
       responseTypeText: 'json' as 'json',
@@ -150,5 +163,6 @@ export const frontendApi = () => {
     monitor_test,
     get_guidelines,
     guidelines_create,
+    snapshot_create,
   }
 }

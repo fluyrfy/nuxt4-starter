@@ -209,7 +209,10 @@
     <div class="dashboard_ygpAi">
       <Header />
       <div class="dashboard_ygpAi--Ai">
-        <DialogBox :taskContentClick="taskContentClick" />
+        <DialogBox
+          :taskContentClick="taskContentClick"
+          @get-guidelines-list="getGuidelinesList"
+        />
       </div>
     </div>
   </div>
