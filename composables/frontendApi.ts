@@ -140,6 +140,34 @@ export const frontendApi = () => {
     return res
   }
 
+  // 手動編輯提示詞
+  const guidelines_update = async (obj: any, id: any) => {
+    const ApiObj = {
+      method: 'PUT' as 'PUT',
+      url: '/guidelines/' + id,
+      params: obj,
+      contentType: undefined,
+      responseTypeText: 'json' as 'json',
+      auth: false,
+    }
+    const res = await useCustomApi(ApiObj)
+    return res
+  }
+
+  // 手動編輯提示詞
+  const guidelines_delete = async (valUrl: any) => {
+    const ApiObj = {
+      method: 'DELETE' as 'DELETE',
+      url: '/guidelines/' + valUrl,
+      params: undefined,
+      contentType: undefined,
+      responseTypeText: 'json' as 'json',
+      auth: false,
+    }
+    const res = await useCustomApi(ApiObj)
+    return res
+  }
+
   return {
     check_account_exist_and_type,
     account_login,
@@ -150,5 +178,7 @@ export const frontendApi = () => {
     monitor_test,
     get_guidelines,
     guidelines_create,
+    guidelines_update,
+    guidelines_delete,
   }
 }

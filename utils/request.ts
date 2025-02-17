@@ -4,7 +4,7 @@ import type { FetchOptions } from 'ofetch'
 interface Params {
   url: NitroFetchRequest
   params: FormData | FetchOptions<any> | string | undefined
-  method: 'GET' | 'POST'
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE'
   contentType: string | undefined
   responseTypeText: 'json'
   auth: boolean
@@ -42,6 +42,16 @@ export async function useCustomApi({
       method,
       body: params,
       responseType: responseTypeText,
+      onResponse({ response }) {
+        if (response.status != 200) {
+          ElMessage({
+            message:
+              response._data.detail || 'Failed to fetch data from the API',
+            type: 'error',
+            plain: true,
+          })
+        }
+      },
     })
     return data
   } catch (error) {

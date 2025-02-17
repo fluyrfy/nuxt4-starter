@@ -93,8 +93,7 @@
                                   @click.native="editTaskItem(item)"
                                   >編輯</el-dropdown-item
                                 >
-                                <el-dropdown-item
-                                  @click="removeTaskItem(item.list, index)"
+                                <el-dropdown-item @click="removeTaskItem(item)"
                                   >刪除</el-dropdown-item
                                 >
                               </template>
@@ -121,12 +120,12 @@
                           />
                         </div>
                         <div class="edit_footer" @click.stop>
-                          <el-button @click="getGuidelinesList()"
-                            >取消</el-button
-                          >
-                          <el-button @click="guidelinesCreate(item)"
-                            >儲存</el-button
-                          >
+                          <el-button @click="getGuidelinesList()">
+                            取消
+                          </el-button>
+                          <el-button @click="guidelinesCreate(item)">
+                            儲存
+                          </el-button>
                         </div>
                       </div>
                     </swiper-slide>
@@ -166,8 +165,7 @@
                                 @click.native="editTaskItem(item)"
                                 >編輯</el-dropdown-item
                               >
-                              <el-dropdown-item
-                                @click="removeTaskItem(item.list, index)"
+                              <el-dropdown-item @click="removeTaskItem(item)"
                                 >刪除</el-dropdown-item
                               >
                             </template>
@@ -194,8 +192,10 @@
                         />
                       </div>
                       <div class="edit_footer" @click.stop>
-                        <el-button @click="item.edit = false">取消</el-button>
-                        <el-button>儲存</el-button>
+                        <el-button @click="getGuidelinesList()">取消</el-button>
+                        <el-button @click="guidelinesCreate(item)">
+                          儲存
+                        </el-button>
                       </div>
                     </div>
                   </div>
@@ -245,8 +245,12 @@ const guidelinesCreate = async (val: any) => {
     topic: val.topic,
     guidelines: val.guidelines,
   }
-  const res = await frontendApi().guidelines_create(obj)
-  console.log(res)
+  let res: any = null
+  if (val.id) {
+    res = await frontendApi().guidelines_update(obj, val.id)
+  } else {
+    res = await frontendApi().guidelines_create(obj)
+  }
   getGuidelinesList()
 }
 const addTask = () => {
@@ -287,8 +291,10 @@ const editTaskItem = (item: any) => {
   item.edit = !item.edit
   item.moreIsShow = false
 }
-const removeTaskItem = (list: any, index: number) => {
-  list.splice(index, 1)
+const removeTaskItem = async (val: any) => {
+  const url = `${val.id}?user_id=1`
+  const res = await frontendApi().guidelines_delete(url)
+  getGuidelinesList()
 }
 const handleVisibleChange = (val: boolean, item: any) => {
   item.moreIsShow = val
