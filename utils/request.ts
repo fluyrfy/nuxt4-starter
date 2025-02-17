@@ -25,7 +25,6 @@ export async function useCustomApi({
     nickname: '',
   })
   userCookie = useCookie('user')
-  console.log('config', env.public)
   const requestURL = env.public.API_BASE + url
   const headers: Ref<{ [key: string]: string }> = ref({})
 
