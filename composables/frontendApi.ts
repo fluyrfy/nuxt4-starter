@@ -193,5 +193,6 @@ export const frontendApi = () => {
     guidelines_create,
     guidelines_update,
     guidelines_delete,
+    snapshot_create,
   }
 }
