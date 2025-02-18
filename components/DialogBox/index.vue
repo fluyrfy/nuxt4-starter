@@ -593,9 +593,11 @@ onMounted(() => {
   }
   &--annotation {
     width: 100%;
+    max-width: 769px;
     font-size: 12px;
     color: #999;
     margin: 10px 0;
+    padding-inline: 10px;
   }
   // iconButton
   .el-button.icon {
