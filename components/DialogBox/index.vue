@@ -180,59 +180,69 @@ const pushMessage = async (message: string) => {
   // ==> 送出
   const encryptedData = await encryptData(key, dataObject)
   const wsUrl = config.public.wsUrl
-  socket.value = new WebSocket(`${wsUrl}/${encryptedData}`)
-  if (socket.value) {
-    socket.value.onopen = async () => {
-      const question = await encryptData(key, message)
+  try {
+    socket.value = new WebSocket(`${wsUrl}/${encryptedData}`)
+    if (socket.value) {
+      socket.value.onopen = async () => {
+        const question = await encryptData(key, message)
 
-      const obj = {
-        question,
-      }
-      socket.value.send(JSON.stringify(obj))
-      nextTick(() => {
-        scrollBottom()
-      })
-      socket.value.onmessage = async function (event: any) {
-        const data = JSON.parse(event.data)
-        if (data.status) {
-          flowStatus.value = data.status
+        const obj = {
+          question,
         }
-        if (data.answer) {
-          isLoading.value = false
-          const decryptedAnswer = await decryptData(data.answer, key)
-          questionDialog.value[questionDialog.value.length - 1].content +=
-            decryptedAnswer
-          nextTick(() => {
-            scrollBottom()
-          })
-          isThinking.value = false
+        if (socket.value.readyState === WebSocket.OPEN) {
+          socket.value.send(JSON.stringify(obj))
+        } else {
+          alert('網路狀況異常')
+          location.reload()
+          console.error('WebSocket is not open, cannot send message.')
         }
-        // if (data.suggested_questions?.length > 0) {
-        // 	showSuggestedQuestions(data.suggested_questions);
-        // 	nextTick(() => {
-        // 		scrollBottom();
-        // 	});
-        // }
-      }
-      socket.value.onclose = function () {
-        isThinking.value = false
-        pauseScroll.value = false
-        if (
-          questionDialog.value[questionDialog.value.length - 1].content
-            .length == 0
-        ) {
-          if (!manualReload) {
-            alert('發生意外錯誤，請重試')
-            location.reload()
+        nextTick(() => {
+          scrollBottom()
+        })
+        socket.value.onmessage = async function (event: any) {
+          const data = JSON.parse(event.data)
+          if (data.status) {
+            flowStatus.value = data.status
           }
+          if (data.answer) {
+            isLoading.value = false
+            const decryptedAnswer = await decryptData(data.answer, key)
+            questionDialog.value[questionDialog.value.length - 1].content +=
+              decryptedAnswer
+            nextTick(() => {
+              scrollBottom()
+            })
+            isThinking.value = false
+          }
+          // if (data.suggested_questions?.length > 0) {
+          // 	showSuggestedQuestions(data.suggested_questions);
+          // 	nextTick(() => {
+          // 		scrollBottom();
+          // 	});
+          // }
         }
-        manualReload.value = false
+        socket.value.onclose = function () {
+          isThinking.value = false
+          pauseScroll.value = false
+
+          if (
+            questionDialog.value[questionDialog.value.length - 1].content
+              .length == 0
+          ) {
+            if (!manualReload.value) {
+              closeWebSocket(true)
+            }
+          }
+          manualReload.value = false
+        }
       }
     }
+  } catch (e) {
+    closeWebSocket(true)
   }
 }
 
-const closeWebSocket = () => {
+const closeWebSocket = (hasError: boolean = false) => {
   manualReload.value = true
   if (socket.value) {
     socket.value.close()
@@ -244,6 +254,9 @@ const closeWebSocket = () => {
     })
   } else {
     manualReload.value = false
+  }
+  if (hasError) {
+    alert('發生意外錯誤，請重試')
   }
 }
 
