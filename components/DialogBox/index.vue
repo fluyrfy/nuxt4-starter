@@ -21,7 +21,7 @@
           content="重新整理對話"
           placement="bottom"
         >
-          <el-button @click="closeWebSocket">
+          <el-button @click="closeWebSocket()">
             <img src="public/icon/icons_loop.svg" alt="" />
           </el-button>
         </el-tooltip>

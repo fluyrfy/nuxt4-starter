@@ -239,6 +239,32 @@ const isEditing = (item: any) => {
   return item.list && item.list.some((task: any) => task.edit === true)
 }
 const taskList = ref<any>([])
+
+useHead({
+  link: [
+    // 資源發現 → 加入載入佇列 → 依優先級排序 → 執行載入
+    // (preload)     (排入佇列)    (priority)     (實際載入)
+    {
+      rel: 'preload',
+      as: 'image',
+      href: '/logoGIF/loading.gif',
+      fetchpriority: 'high',
+    },
+    {
+      rel: 'preload',
+      as: 'image',
+      href: '/logoGIF/opening.gif',
+      fetchpriority: 'high',
+    },
+    {
+      rel: 'preload',
+      as: 'image',
+      href: '/logo.gif',
+      fetchpriority: 'high',
+    },
+  ],
+})
+
 // 取得資料庫提示詞
 const getGuidelinesList = async () => {
   const res = await frontendApi().get_guidelines()

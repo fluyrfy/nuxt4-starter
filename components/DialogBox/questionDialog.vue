@@ -11,7 +11,11 @@
           src="/public/logoGIF/loading.gif"
           alt=""
         />
-        <img v-else src="/public/logoGIF/opening.gif" alt="" />
+        <img
+          v-else-if="index === questionMsg.length - 1 && index != 0"
+          src="/public/logoGIF/opening.gif"
+        />
+        <img v-else src="/logo.gif" alt="" />
       </div>
       <div
         :class="
