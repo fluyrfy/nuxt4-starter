@@ -50,9 +50,16 @@
           <div class="contentItem_header">
             <h5>{{ $t('DBHint') }}</h5>
             <div class="contentItem_header--tool">
-              <el-button @click="addTask">
-                <img src="public/icon/icons_systme.svg" alt="" />
-              </el-button>
+              <el-tooltip
+                class="box-item"
+                effect="dark"
+                content="新增提示詞"
+                placement="bottom"
+              >
+                <el-button @click="addTask">
+                  <img src="public/icon/icons_systme.svg" alt="" />
+                </el-button>
+              </el-tooltip>
             </div>
           </div>
           <div class="contentItem_body">

@@ -5,12 +5,26 @@
   >
     <div class="CMPT-dialogBox_outerLayer">
       <div class="CMPT-dialogBox_outerLayer--tool">
-        <el-button @click="createSnapshot">
-          <img src="public/icon/icons_systme.svg" alt="" />
-        </el-button>
-        <el-button @click="closeWebSocket">
-          <img src="public/icon/icons_loop.svg" alt="" />
-        </el-button>
+        <el-tooltip
+          class="box-item"
+          effect="dark"
+          content="對話摘要生成提示詞"
+          placement="bottom"
+        >
+          <el-button @click="createSnapshot">
+            <img src="public/icon/icons_systme.svg" alt="" />
+          </el-button>
+        </el-tooltip>
+        <el-tooltip
+          class="box-item"
+          effect="dark"
+          content="重新整理對話"
+          placement="bottom"
+        >
+          <el-button @click="closeWebSocket">
+            <img src="public/icon/icons_loop.svg" alt="" />
+          </el-button>
+        </el-tooltip>
       </div>
       <div
         ref="dialogBoxElement"
