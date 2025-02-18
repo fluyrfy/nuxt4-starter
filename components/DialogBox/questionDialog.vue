@@ -8,7 +8,7 @@
       <div v-if="item.type === 0" class="questionDialog_logo">
         <img
           v-if="index === questionMsg.length - 1 && isLoading"
-          src="/public/logoGIF/opening.gif"
+          src="/public/logoGIF/loading.gif"
           alt=""
         />
         <img v-else src="/public/logoGIF/opening.gif" alt="" />

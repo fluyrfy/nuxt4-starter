@@ -5,9 +5,7 @@
   >
     <div class="CMPT-dialogBox_outerLayer">
       <div class="CMPT-dialogBox_outerLayer--tool">
-        <el-button
-          @click="createSnapshot"
-        >
+        <el-button @click="createSnapshot">
           <img src="public/icon/icons_systme.svg" alt="" />
         </el-button>
         <el-button @click="closeWebSocket">
@@ -35,7 +33,7 @@
         </el-button>
 
         <div class="inputArea">
-          <el-button class="icon">
+          <el-button class="icon" style="display: none">
             <img src="~/public/icon/explain_icon.svg" alt="" />
           </el-button>
           <el-input
