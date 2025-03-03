@@ -5,6 +5,14 @@
   >
     <div class="CMPT-dialogBox_outerLayer">
       <div class="CMPT-dialogBox_outerLayer--tool">
+        <el-select
+          v-model="selectedVersion"
+          class="model-select"
+          popper-class="custom-select-dropdown"
+        >
+          <el-option label="YGP" value="ygp"></el-option>
+          <el-option label="YGP Pro" value="ygp-pro"></el-option>
+        </el-select>
         <el-tooltip
           class="box-item"
           effect="dark"
@@ -112,6 +120,7 @@ const pauseScroll = ref(false)
 const flowStatus = ref('')
 const uuid = ref()
 const socket = ref<any>(null)
+const selectedVersion = ref('ygp')
 let lastScrollTop = 0
 const config = useRuntimeConfig()
 
@@ -166,6 +175,7 @@ const pushMessage = async (message: string) => {
   const dataObject: any = {
     sessionId,
     timestamp,
+    selectedVersion: selectedVersion.value,
   }
   // === 添加Task === //
   const tasksList = props.taskContentClick || []
@@ -519,6 +529,60 @@ onMounted(() => {
       align-items: center;
       justify-content: flex-end;
       background: #fcfcfc;
+
+      .model-select {
+        min-width: 100px;
+        width: auto;
+        margin-right: auto;
+        .el-select__wrapper {
+          background-color: #ffffff;
+          border: 1px solid #dcdfe6;
+          border-radius: 8px;
+          padding: 8px 12px;
+          box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+          transition: all 0.2s ease-in-out;
+
+          &:hover {
+            border-color: #b3b3b3;
+          }
+
+          .el-select__selection {
+            .el-select__selected-item {
+              font-size: 14px;
+              font-weight: 600;
+              color: #333333;
+            }
+          }
+
+          .el-select__suffix {
+            .el-select__caret {
+              color: #666666;
+            }
+          }
+        }
+      }
+
+      .custom-select-dropdown {
+        background-color: #ffffff;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+
+        .el-select-dropdown__item {
+          color: #333;
+          font-size: 14px;
+          padding: 10px 16px;
+
+          &:hover {
+            background-color: #f5f5f5;
+          }
+
+          &.selected {
+            background-color: #e6f0ff;
+            font-weight: 600;
+            color: #007aff;
+          }
+        }
+      }
       .el-button {
         width: 24px;
         height: 24px;
