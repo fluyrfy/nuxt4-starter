@@ -75,7 +75,10 @@
         </div>
       </div>
       <div class="CMPT-dialogBox--annotation">
-        YGpilot 可能會提供不準確的資訊。請查核重要資訊。
+        <span> YGpilot 可能會提供不準確的資訊。請查核重要資訊。 </span>
+        <span class="usage-limit" :class="{ reached: isDailyLimitReached }"
+          >今日用量：{{ dailyUsage }} / {{ dailyLimit }}
+        </span>
       </div>
     </div>
   </div>
@@ -112,6 +115,14 @@ const pauseScroll = ref(false)
 const flowStatus = ref('')
 const uuid = ref()
 const socket = ref<any>(null)
+const dailyUsage = ref(0)
+const dailyLimit = ref(0)
+const isDailyLimitReached = computed(() => {
+  if (dailyUsage.value === 0 && dailyLimit.value === 0) {
+    return false
+  }
+  return dailyUsage.value >= dailyLimit.value
+})
 let lastScrollTop = 0
 const config = useRuntimeConfig()
 
@@ -140,6 +151,10 @@ const createSnapshot = async () => {
 
 // 使用者輸入訊息(推送)
 const pushMessage = async (message: string) => {
+  if (isDailyLimitReached.value) {
+    alert('今日用量已達上限！')
+    return
+  }
   if (!message || message.trim().length === 0) {
     return
   }
@@ -221,7 +236,7 @@ const pushMessage = async (message: string) => {
           // 	});
           // }
         }
-        socket.value.onclose = function () {
+        socket.value.onclose = async function () {
           isThinking.value = false
           pauseScroll.value = false
 
@@ -234,11 +249,13 @@ const pushMessage = async (message: string) => {
             }
           }
           manualReload.value = false
+          await fetchDailyRateInfo()
         }
       }
     }
   } catch (e) {
     closeWebSocket(true)
+  } finally {
   }
 }
 
@@ -428,12 +445,22 @@ const handleFocus = () => {
   isFocused.value = true
 }
 
+const fetchDailyRateInfo = async () => {
+  const [usageRes, limitRes] = await Promise.all([
+    frontendApi().fetchDailyUsage(),
+    frontendApi().fetchDailyLimit(),
+  ])
+  dailyUsage.value = usageRes.usage
+  dailyLimit.value = limitRes.limit
+}
+
 // watch(props.taskContentClick, (newValue) => {
 //   console.log("newValue", newValue);
 // }, {immediate: true});
 
-onMounted(() => {
+onMounted(async () => {
   uuid.value = uuidv4()
+  await fetchDailyRateInfo()
   nextTick(() => {
     if (textareaRef.value) {
       textareaRef.value.focus()
@@ -625,6 +652,11 @@ onMounted(() => {
     color: #999;
     margin: 10px 0;
     padding-inline: 10px;
+    display: flex;
+    justify-content: space-between;
+    .usage-limit.reached {
+      color: red;
+    }
   }
   // iconButton
   .el-button.icon {

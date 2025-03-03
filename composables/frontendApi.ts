@@ -167,7 +167,7 @@ export const frontendApi = () => {
     return res
   }
 
-  // 手動編輯提示詞
+  // 手動刪除提示詞
   const guidelines_delete = async (valUrl: any) => {
     const ApiObj = {
       method: 'DELETE' as 'DELETE',
@@ -176,6 +176,34 @@ export const frontendApi = () => {
       contentType: undefined,
       responseTypeText: 'json' as 'json',
       auth: false,
+    }
+    const res = await useCustomApi(ApiObj)
+    return res
+  }
+
+  // 獲取當天使用量
+  const fetchDailyUsage = async () => {
+    const ApiObj = {
+      method: 'GET' as 'GET',
+      url: '/daily-usage',
+      params: undefined,
+      contentType: undefined,
+      responseTypeText: 'json' as 'json',
+      auth: true,
+    }
+    const res = await useCustomApi(ApiObj)
+    return res
+  }
+
+  // 獲取每日用量上限數
+  const fetchDailyLimit = async () => {
+    const ApiObj = {
+      method: 'GET' as 'GET',
+      url: '/daily-limit',
+      params: undefined,
+      contentType: undefined,
+      responseTypeText: 'json' as 'json',
+      auth: true,
     }
     const res = await useCustomApi(ApiObj)
     return res
@@ -194,5 +222,7 @@ export const frontendApi = () => {
     guidelines_update,
     guidelines_delete,
     snapshot_create,
+    fetchDailyUsage,
+    fetchDailyLimit,
   }
 }
