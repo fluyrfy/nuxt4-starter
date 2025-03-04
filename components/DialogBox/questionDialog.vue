@@ -52,7 +52,6 @@
 <script setup lang="ts">
 import 'github-markdown-css/github-markdown-light.css'
 import Markdown from 'vue3-markdown-it'
-import tippy from 'tippy.js'
 const props = defineProps({
   questionDialog: {
     type: Array,
