@@ -52,12 +52,17 @@
 <script setup lang="ts">
 import 'github-markdown-css/github-markdown-light.css'
 import Markdown from 'vue3-markdown-it'
+import tippy from 'tippy.js'
 const props = defineProps({
   questionDialog: {
     type: Array,
     required: true,
   },
   isLoading: {
+    type: Boolean,
+    default: false,
+  },
+  isClosed: {
     type: Boolean,
     default: false,
   },
@@ -68,6 +73,117 @@ const props = defineProps({
 })
 
 const questionMsg = ref<any>(props.questionDialog)
+
+watch(
+  () => [props.questionDialog, props.isClosed],
+  async ([newDialog, newClosed], [oldDialog, oldClosed]) => {
+    if (newClosed) {
+      await nextTick()
+      scanNewMessageForTable()
+    }
+  },
+  { deep: true },
+)
+
+function scanNewMessageForTable() {
+  const container = document.querySelector('.dialogBox_questionDialog')
+  if (!container) return
+
+  const markdownBodies = container.querySelectorAll('.markdown-body')
+  if (!markdownBodies.length) return
+  const lastBody = markdownBodies[markdownBodies.length - 1] as HTMLElement
+
+  const tables = lastBody.querySelectorAll('table')
+  tables.forEach((table, idx) => {
+    if (table.parentElement?.classList.contains('table-wrapper')) {
+      return
+    }
+
+    // 創建工具欄
+    const toolbar = document.createElement('div')
+    toolbar.className = 'table-toolbar'
+
+    // 加入標題
+    const title = document.createElement('span')
+    const titleText = `Table ${idx + 1}`
+    title.className = 'table-title'
+    title.textContent = titleText
+
+    // 建立按鈕
+    const button = document.createElement('button')
+    button.title = '下載 CSV'
+    button.innerHTML = '<i class="bx bx-download"></i>'
+    button.className = 'download-csv-btn'
+    button.addEventListener('click', () => {
+      const fileName = resolveTableFileName(table)
+      exportTableToCSV(table as HTMLTableElement, fileName)
+    })
+
+    // 工具欄添加內容
+    toolbar.appendChild(title)
+    toolbar.appendChild(button)
+
+    // 創建 table-wrapper 包裹 table 和 toolbar
+    const wrapper = document.createElement('div')
+    wrapper.className = 'table-wrapper'
+
+    table.parentNode?.insertBefore(wrapper, table)
+    wrapper.appendChild(toolbar)
+    wrapper.appendChild(table)
+  })
+}
+
+function exportTableToCSV(table: HTMLTableElement, filename = 'table.csv') {
+  const rows = table.querySelectorAll('tr')
+  const csvData: string[] = []
+
+  rows.forEach((row) => {
+    const cols = row.querySelectorAll('th, td')
+    const rowArray: string[] = []
+    cols.forEach((col) => {
+      rowArray.push(col.textContent?.replace(/\r?\n|\r/g, '') ?? '')
+    })
+    csvData.push(rowArray.join(','))
+  })
+
+  const csvContent = 'data:text/csv;charset=utf-8,' + csvData.join('\n')
+  const encodedUri = encodeURI(csvContent)
+  const link = document.createElement('a')
+  link.setAttribute('href', encodedUri)
+  link.setAttribute('download', filename)
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+function resolveTableFileName(tableEl: Element): string {
+  let headingText = findClosestHeadingText(tableEl)
+
+  if (!headingText) {
+    headingText = Date.now().toString()
+  }
+
+  headingText = headingText.replace(/[\\/:*?"<>|]+/g, '_') // 針
+  return headingText + '.csv'
+}
+
+function findClosestHeadingText(tableEl: Element): string {
+  let currentEl: Element | null = tableEl.parentElement
+  while (currentEl) {
+    const prevSiblings = Array.from(currentEl.parentElement?.children || [])
+    const wrapperIndex = prevSiblings.indexOf(currentEl)
+
+    for (let i = wrapperIndex - 1; i >= 0; i--) {
+      const sib = prevSiblings[i]
+      if (sib.matches('h1, h2, h3, h4, h5, h6')) {
+        return sib.textContent?.trim() ?? ''
+      }
+    }
+    currentEl = currentEl.parentElement
+  }
+
+  return ''
+}
 </script>
 
 <style lang="scss">
@@ -89,6 +205,48 @@ const questionMsg = ref<any>(props.questionDialog)
   ul {
     list-style: disc outside none;
   }
+  .table-wrapper {
+    width: fit-content;
+    position: relative;
+    border-radius: 8px 8px 0 0;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-inline: auto !important;
+  }
+
+  /* 工具欄 */
+  .table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f4f4f4;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid #ddd;
+    border-bottom: 0;
+  }
+
+  /* 表格標題 */
+  .table-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+  }
+
+  .download-csv-btn {
+    right: 6px;
+    top: 4px;
+    padding: 2px 4px;
+    font-size: 16px;
+    border-radius: 4px;
+    transition: all 0.2s ease-in-out;
+    border: none;
+    background-color: transparent;
+    &:hover {
+      cursor: pointer;
+    }
+  }
+
   .questionDialog {
     padding: 18px 0;
     @include flex(flex-start, flex-start);
