@@ -45,6 +45,7 @@
               :questionDialog="questionDialog"
               :isLoading="isLoading"
               :flowStatus="flowStatus"
+              :isClosed="isClosed"
             />
           </ClientOnly>
         </div>
@@ -116,6 +117,7 @@ const dialogBoxElement = ref<HTMLElement | null>(null)
 const scrollBtn = ref(false)
 const monitorPause = ref(false)
 const isLoading = ref(false)
+const isClosed = ref(true)
 const pauseScroll = ref(false)
 const flowStatus = ref('')
 const uuid = ref()
@@ -194,6 +196,7 @@ const pushMessage = async (message: string) => {
     socket.value = new WebSocket(`${wsUrl}/${encryptedData}`)
     if (socket.value) {
       socket.value.onopen = async () => {
+        isClosed.value = false
         const question = await encryptData(key, message)
 
         const obj = {
@@ -232,9 +235,10 @@ const pushMessage = async (message: string) => {
           // }
         }
         socket.value.onclose = function () {
+          isClosed.value = true
           isThinking.value = false
           pauseScroll.value = false
-
+          flowStatus.value = ''
           if (
             questionDialog.value[questionDialog.value.length - 1].content
               .length == 0
@@ -248,6 +252,7 @@ const pushMessage = async (message: string) => {
       }
     }
   } catch (e) {
+    isClosed.value = true
     closeWebSocket(true)
   }
 }
@@ -529,11 +534,16 @@ onMounted(() => {
       align-items: center;
       justify-content: flex-end;
       background: #fcfcfc;
+      position: relative;
 
       .model-select {
         min-width: 100px;
         width: auto;
         margin-right: auto;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
         .el-select__wrapper {
           background-color: #ffffff;
           border: 1px solid #dcdfe6;
