@@ -1,5 +1,12 @@
 <template>
   <div class="defaultLayouts_header">
+    <button
+      class="collapse-toggle"
+      :class="{ collapsed: collapseStore.collapse }"
+      @click="collapseStore.toggleBlock"
+    >
+      <i class="bx bxs-arrow-to-left"></i>
+    </button>
     <el-popover
       placement="bottom-end"
       trigger="click"
@@ -134,6 +141,8 @@
 </template>
 
 <script setup lang="ts">
+import { useCollapseStore } from '~/stores/collapse'
+const collapseStore = useCollapseStore()
 const free = ref<Number>(30)
 const usage = ref<Number>(40)
 // components
@@ -191,6 +200,21 @@ const closeDialog = () => {
 .defaultLayouts_header {
   height: 36px;
   @include flex(center, flex-end);
+  .collapse-toggle {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: rgb(115, 115, 115);
+    font-size: 24px;
+    height: 24px;
+    margin-right: auto;
+    transition: 0.3s all ease;
+    &.collapsed {
+      transform: rotate(180deg);
+      transform-origin: center;
+    }
+  }
   .origin {
     width: 36px;
     height: 36px;
