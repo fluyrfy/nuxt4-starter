@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard">
-    <div class="dashboard_body">
+    <div class="dashboard_body" :class="{ collapsed: collapseStore.collapse }">
       <div class="dashboard_body--tool">
         <div class="searchInput">
           <img
@@ -227,6 +227,8 @@
 
 <script setup lang="ts">
 import { Navigation, Pagination } from 'swiper/modules'
+import { useCollapseStore } from '~/stores/collapse'
+const collapseStore = useCollapseStore()
 const searchInput = ref<string>('')
 const styleType = ref<number>(2)
 const computedClass = computed(() => ({
@@ -350,6 +352,14 @@ onMounted(() => {
     width: 50%;
     height: 100%;
     padding-right: 10px;
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    &.collapsed {
+      width: 0;
+      padding: 0;
+      & * {
+        display: none;
+      }
+    }
   }
   &_body--tool {
     height: 36px;
@@ -681,6 +691,7 @@ onMounted(() => {
     width: 50%;
     height: 100%;
     padding-left: 10px;
+    flex-grow: 1;
     &--Ai {
       height: calc(100% - 46px);
       margin-top: 10px;
