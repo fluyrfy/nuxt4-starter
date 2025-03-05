@@ -249,7 +249,7 @@ const pushMessage = async (message: string) => {
           // 	});
           // }
         }
-        socket.value.onclose = function () {
+        socket.value.onclose = async function () {
           isClosed.value = true
           isThinking.value = false
           pauseScroll.value = false
