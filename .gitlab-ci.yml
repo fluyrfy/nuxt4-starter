@@ -1,8 +1,8 @@
 variables:
   # -----------------------------------專案打包參數-----------------------------------------------
   BUILD_IMAGE: reg.yuntek.com.tw/common/node-py:18.39
-  PROJECT_DOMAIN: chat-dev.yuntek.com.tw
-  PROJECT_PORT: 30116
+  PROJECT_DOMAIN: s-present.ygpilot.ai
+  PROJECT_PORT: 30141
   #K8S上API專案Development名稱
   API_SERVICE_NAME: common-api-develop
   #SSR參數
@@ -159,10 +159,10 @@ package:
   image: $BUILD_IMAGE
   script:
     - echo "=============== npm package  ==============="
-    - export TARGET_ENV='develop'
+    - export TARGET_ENV='stage'
     - *change_variable
   only:
-    - develop
+    - staging
   artifacts:
     paths:
       - ./*
@@ -178,7 +178,7 @@ build:
     - docker login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD $REGISTRY_SERVER
     - docker push $REGISTRY_PROJECT_PATH
   only:
-    - develop
+    - staging
 
 # 使用 k8s 部署
 deploy:
@@ -191,7 +191,7 @@ deploy:
     - echo "export KUBECONFIG=/etc/kubernetes/admin.conf" >> ~/.bash_profile
     - source ~/.bash_profile
   script:
-    - export K8S_NS=develop
+    - export K8S_NS=stage
     - echo "=============== deploy  ==============="
     - if [ "$(kubectl get deployment -n $K8S_NS --insecure-skip-tls-verify=true | grep ${SERVICE_NAME//_/-} | awk '{print $1}')" ]; then
     - kubectl set image deploy ${SERVICE_NAME//_/-} ${SERVICE_NAME//_/-}=$REGISTRY_PROJECT_PATH -n $K8S_NS --insecure-skip-tls-verify=true
@@ -202,4 +202,4 @@ deploy:
     - kubectl apply -f ${SERVICE_NAME//_/-}.yaml -n $K8S_NS --insecure-skip-tls-verify=true
     - fi
   only:
-    - develop
+    - staging
