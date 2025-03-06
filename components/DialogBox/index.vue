@@ -235,20 +235,20 @@ const pushMessage = async (message: string) => {
           // }
         }
         socket.value.onclose = function () {
-          isClosed.value = true
-          isThinking.value = false
-          pauseScroll.value = false
-          flowStatus.value = ''
           if (
             questionDialog.value[questionDialog.value.length - 1].content
               .length == 0
           ) {
             if (!manualReload.value) {
               closeWebSocket(true)
+              return
             }
           }
-          manualReload.value = false
+          initChatRoom()
         }
+      }
+      socket.value.onerror = function (event: any) {
+        closeWebSocket(true, '連線失敗：未授權的來源')
       }
     }
   } catch (e) {
@@ -257,22 +257,32 @@ const pushMessage = async (message: string) => {
   }
 }
 
-const closeWebSocket = (hasError: boolean = false) => {
-  manualReload.value = true
+// 初始化聊天室
+const initChatRoom = () => {
+  isClosed.value = true
+  isThinking.value = false
+  pauseScroll.value = false
+  flowStatus.value = ''
+  manualReload.value = false
+}
+
+const closeWebSocket = (
+  hasError: boolean = false,
+  errorMsg: string = '發生意外錯誤，請重試',
+) => {
   if (socket.value) {
     socket.value.close()
-    questionDialog.value.pop()
-    nextTick(() => {
-      if (textareaRef.value) {
-        textareaRef.value.focus()
-      }
-    })
-  } else {
-    manualReload.value = false
   }
   if (hasError) {
-    alert('發生意外錯誤，請重試')
+    alert(errorMsg)
   }
+  questionDialog.value.pop()
+  initChatRoom()
+  nextTick(() => {
+    if (textareaRef.value) {
+      textareaRef.value.focus()
+    }
+  })
 }
 
 const importKey = async () => {
