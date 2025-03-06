@@ -692,7 +692,7 @@ onMounted(() => {
   &_ygpAi {
     width: 50%;
     height: 100%;
-    padding-left: 10px;
+    // padding-left: 10px;
     flex-grow: 1;
     &--Ai {
       height: calc(100% - 46px);
