@@ -19,7 +19,7 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: 'Nuxt3',
+      title: 'YGP | 智能助手 立即探索',
       meta: [{ name: 'description', content: 'Everything about - Nuxt-3' }],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/YG_Pilot.svg' },
@@ -65,7 +65,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      API_BASE: process.env.API_BASE,
+      API_BASE: process.env.API_BASE || 'http://localhost:18187',
       wsUrl: process.env.WS_URL || 'ws://localhost:18187',
       ENCODED_KEY: process.env.ENCODED_KEY,
     },
