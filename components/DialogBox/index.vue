@@ -249,7 +249,7 @@ const pushMessage = async (message: string) => {
           // 	});
           // }
         }
-        socket.value.onclose = function () {
+        socket.value.onclose = async function () {
           if (
             questionDialog.value[questionDialog.value.length - 1].content
               .length == 0
@@ -260,6 +260,7 @@ const pushMessage = async (message: string) => {
             }
           }
           initChatRoom()
+          await fetchDailyRateInfo()
         }
       }
       socket.value.onerror = function (event: any) {
