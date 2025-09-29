@@ -42,26 +42,16 @@ export default defineNuxtConfig({
     },
   },
   i18n: {
-    defaultLocale: 'zh',
     strategy: 'no_prefix',
-    langDir: 'locales/',
+    defaultLocale: 'zh-TW',
+    lazy: true,
+    langDir: 'locales',
     locales: [
-      {
-        code: 'en',
-        iso: 'en-US',
-        file: 'en-US.js',
-      },
-      {
-        code: 'zh',
-        iso: 'zh-TW',
-        file: 'zh-TW.js',
-      },
+      { code: 'zh-TW', iso: 'zh-TW', file: 'zh-TW.json', name: '繁體中文' },
+      { code: 'en', iso: 'en-US', file: 'en.json', name: 'English' },
     ],
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'i18n_redirected',
-      redirectOn: 'root',
-    },
+    vueI18n: './i18n.config.ts',
+    detectBrowserLanguage: false,
   },
   runtimeConfig: {
     public: {
