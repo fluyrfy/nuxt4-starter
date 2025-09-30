@@ -1,9 +1,19 @@
 {
-  "editor.formatOnSave": true, // 每次保存时自动格式化
-  "editor.defaultFormatter": "esbenp.prettier-vscode", // 设置 Prettier 为默认格式化工具
-  // "files.autoSave": "onWindowChange", // 自动保存文件
-  // "files.autoSaveDelay": 1000,
-  "[vue]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  } // 设置自动保存延迟（1秒）
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "vue"
+  ],
+
+  "files.eol": "\n",
+  "editor.tabSize": 2
 }

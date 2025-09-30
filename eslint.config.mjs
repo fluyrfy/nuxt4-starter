@@ -1,6 +1,6 @@
-// @ts-check
+// eslint.config.mjs
 import withNuxt from './.nuxt/eslint.config.mjs'
-import pluginImport from 'eslint-plugin-import'
+import eslintConfigPrettier from 'eslint-config-prettier'
 
 export default withNuxt(
   {
@@ -70,4 +70,5 @@ export default withNuxt(
       'no-script-url': 'error',
     },
   },
+  eslintConfigPrettier,
 )
