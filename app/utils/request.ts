@@ -25,7 +25,7 @@ export async function useCustomApi({
     nickname: '',
   })
   userCookie = useCookie('user')
-  const requestURL = env.public.API_BASE + url
+  const requestURL = env.public.apiBase + url
   const headers: Ref<{ [key: string]: string }> = ref({})
 
   if (auth && userCookie.value) {

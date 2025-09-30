@@ -1,28 +1,28 @@
 import { defineNuxtConfig } from 'nuxt/config'
+
 export default defineNuxtConfig({
-  typescript: {
-    typeCheck: true,
-  },
-  css: ['element-plus/dist/index.css', '@/assets/scss/base/global.scss'],
-  vite: {
-    css: {
-      preprocessorOptions: {
-        scss: {
-          additionalData: '@use "~/assets/scss/tools" as *;',
-        },
-      },
-    },
-  },
   modules: [
     '@element-plus/nuxt',
-    '@nuxtjs/i18n',
+    [
+      '@nuxtjs/i18n',
+      {
+        strategy: 'no_prefix',
+        defaultLocale: 'zh-TW',
+        lazy: true,
+        langDir: 'locales',
+        locales: [
+          { code: 'zh-TW', iso: 'zh-TW', file: 'zh-TW.json', name: '繁體中文' },
+          { code: 'en', iso: 'en-US', file: 'en.json', name: 'English' },
+        ],
+        vueI18n: './i18n.config.ts',
+        detectBrowserLanguage: false,
+      },
+    ],
     'nuxt-swiper',
     '@nuxt/eslint',
   ],
-  devServer: {
-    host: '0.0.0.0',
-    port: 3000,
-  },
+  plugins: ['~/plugins/vh.client.js', '~/plugins/element-plus.ts'],
+  devtools: { enabled: true },
   app: {
     head: {
       title: 'YGP | 智能助手 立即探索',
@@ -47,25 +47,27 @@ export default defineNuxtConfig({
       script: [],
     },
   },
-  i18n: {
-    strategy: 'no_prefix',
-    defaultLocale: 'zh-TW',
-    lazy: true,
-    langDir: 'locales',
-    locales: [
-      { code: 'zh-TW', iso: 'zh-TW', file: 'zh-TW.json', name: '繁體中文' },
-      { code: 'en', iso: 'en-US', file: 'en.json', name: 'English' },
-    ],
-    vueI18n: './i18n.config.ts',
-    detectBrowserLanguage: false,
-  },
+  css: ['element-plus/dist/index.css', '@/assets/scss/base/global.scss'],
   runtimeConfig: {
     public: {
-      API_BASE: process.env.API_BASE || 'http://localhost:18187',
-      wsUrl: process.env.WS_URL || 'ws://localhost:18187',
-      ENCODED_KEY: process.env.ENCODED_KEY,
+      apiBase: 'http://localhost:9402',
+      wsBase: 'ws://localhost:6833',
     },
   },
-  plugins: ['~/plugins/vh.client.js', '~/plugins/element-plus.ts'],
-  devtools: { enabled: true },
+  devServer: {
+    host: '0.0.0.0',
+    port: 3000,
+  },
+  vite: {
+    css: {
+      preprocessorOptions: {
+        scss: {
+          additionalData: '@use "~/assets/scss/tools" as *;',
+        },
+      },
+    },
+  },
+  typescript: {
+    typeCheck: true,
+  },
 })
