@@ -2,12 +2,12 @@ export default defineNuxtConfig({
   typescript: {
     typeCheck: true,
   },
-  css: ['element-plus/dist/index.css', '@/assets/scss/all.scss'],
+  css: ['element-plus/dist/index.css', '@/assets/scss/base/global.scss'],
   vite: {
     css: {
       preprocessorOptions: {
         scss: {
-          additionalData: '@import "assets/scss/config/_mixins.scss";',
+          additionalData: '@use "~/assets/scss/tools" as *;',
         },
       },
     },

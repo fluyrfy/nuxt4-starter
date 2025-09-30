@@ -1,0 +1,20 @@
+// 色彩
+$color-primary: #3b82f6;
+$color-text: #111827;
+
+// 字型
+$font-sans:
+  ui-sans-serif,
+  system-ui,
+  -apple-system,
+  'Noto Sans TC',
+  Arial,
+  sans-serif;
+
+// 斷點
+$breakpoints: (
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+);
