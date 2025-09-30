@@ -12,7 +12,12 @@ export default defineNuxtConfig({
       },
     },
   },
-  modules: ['@element-plus/nuxt', '@nuxtjs/i18n', 'nuxt-swiper'],
+  modules: [
+    '@element-plus/nuxt',
+    '@nuxtjs/i18n',
+    'nuxt-swiper',
+    '@nuxt/eslint',
+  ],
   devServer: {
     host: '0.0.0.0',
     port: 3000,
