@@ -1,6 +1,6 @@
 <!-- pages/index.vue -->
 <script setup lang="ts">
-const { t, locale } = useI18n() // [確認] 組合式 API
+const { t } = useI18n() // [確認] 組合式 API
 </script>
 
 <template>

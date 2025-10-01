@@ -1,3 +1,4 @@
+import type { UserCookie } from '~/shared/types/cookie'
 import { apiClient } from '~/shared/api/client'
 import type { ApiOptions } from '~/shared/api/client'
 
@@ -53,16 +54,17 @@ export const appApiClient = async <T = any>(
 
   const config = useRuntimeConfig()
   const router = useRouter()
-  const userCookie = useCookie('user')
+  const userCookie = useCookie<UserCookie>('user')
 
   // Base URL
   const pathPrefix = '/api/binggueamber'
-  const baseURL =
+  const baseDomain = (
     apiType === 'YUNTEK'
       ? config.public.YUNTEK_API_BASE + pathPrefix
       : apiType === 'CHISU'
         ? config.public.CHISU_API_BASE
         : config.public.API_BASE
+  ) as string
 
   // Headers
   const headers: Record<string, string> = {}
@@ -93,7 +95,7 @@ export const appApiClient = async <T = any>(
       method,
       body,
       headers,
-      baseURL,
+      baseURL: baseDomain as string,
       onUnauthorized: () => router.push('/login'),
       onError: (error) => console.error('API Error:', error),
     })

@@ -19,7 +19,9 @@
     "gen:feature": "fsd f -s ui,model,api",
     "gen:widget": "fsd w -s ui,model",
     "gen:entity:simple": "fsd e -s ui,model",
-    "gen:feature:simple": "fsd f -s ui,model"
+    "gen:feature:simple": "fsd f -s ui,model",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@agoose77/markdown-it-mermaid": "^1.1.0",

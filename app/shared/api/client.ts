@@ -13,7 +13,7 @@ export const apiClient = async <T = any>({
   method = 'GET',
   body,
   headers = {},
-  baseURL,
+  baseURL = '',
   onUnauthorized,
   onError,
 }: ApiOptions): Promise<T> => {
