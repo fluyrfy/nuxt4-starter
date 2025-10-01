@@ -16,7 +16,7 @@ export default {
 
     // 強制全小寫 (比內建更嚴格)
     'scope-case': [2, 'always', 'lower-case'],
-    'subject-case': [2, 'always', 'lower-case'],
+    // 'subject-case': [2, 'always', 'lower-case'],
   },
 
   // ===== Commit Types 參考 =====
