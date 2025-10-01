@@ -14,7 +14,12 @@
     "format": "prettier -w .",
     "postinstall": "nuxt prepare",
     "prepare": "nuxt prepare && husky && chmod +x .husky/*",
-    "lint-staged": "lint-staged"
+    "lint-staged": "lint-staged",
+    "gen:entity": "fsd e -s ui,model,api",
+    "gen:feature": "fsd f -s ui,model,api",
+    "gen:widget": "fsd w -s ui,model",
+    "gen:entity:simple": "fsd e -s ui,model",
+    "gen:feature:simple": "fsd f -s ui,model"
   },
   "dependencies": {
     "@agoose77/markdown-it-mermaid": "^1.1.0",
@@ -28,6 +33,7 @@
     "markdown-it": "^14.1.0",
     "mermaid": "^11.4.1",
     "nuxt": "^4.1.2",
+    "nuxt-fsd": "^1.0.0",
     "nuxt-swiper": "^1.2.2",
     "pinia": "^3.0.3",
     "the-new-css-reset": "^1.11.3",
@@ -39,6 +45,8 @@
   "devDependencies": {
     "@commitlint/cli": "^20.0.0",
     "@commitlint/config-conventional": "^20.0.0",
+    "@feature-sliced/cli": "^1.0.0",
+    "@feature-sliced/steiger-plugin": "^0.5.7",
     "@nuxt/eslint": "^1.9.0",
     "@pinia/nuxt": "^0.11.2",
     "@types/js-cookie": "^3.0.6",
@@ -47,6 +55,7 @@
     "dotenv-cli": "^10.0.0",
     "eslint": "^9.36.0",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-fsd-lint": "^1.0.10",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-vue": "^10.5.0",
     "husky": "^9.1.7",
@@ -54,6 +63,7 @@
     "prettier": "^3.3.2",
     "sass": "^1.77.6",
     "sass-loader": "^14.2.1",
+    "steiger": "^0.5.11",
     "typescript": "^5.6.2",
     "typescript-eslint": "^8.45.0",
     "vue-tsc": "^2.0.29"
