@@ -2,6 +2,9 @@ import { defineNuxtConfig } from 'nuxt/config'
 import pkg from './package.json'
 
 export default defineNuxtConfig({
+  nitro: {
+    preset: 'node',
+  },
   modules: [
     '@element-plus/nuxt',
     [
