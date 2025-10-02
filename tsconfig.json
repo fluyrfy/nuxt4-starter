@@ -5,7 +5,9 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": false
   },
   "extends": "./.nuxt/tsconfig.json",
   "include": ["env.d.ts", ".nuxt/nuxt.d.ts", "**/*"]

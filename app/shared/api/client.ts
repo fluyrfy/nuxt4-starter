@@ -1,5 +1,15 @@
 // app/shared/api/client.ts
-import type { BaseClientOptions, ApiError } from './types'
+import type { ApiError } from './types'
+
+export interface ApiOptions {
+  url: string
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  body?: any
+  headers?: Record<string, string>
+  baseURL?: string
+  onUnauthorized?: () => void
+  onError?: (error: unknown) => void
+}
 
 export async function apiClient<T = unknown>({
   url,
@@ -7,7 +17,8 @@ export async function apiClient<T = unknown>({
   body,
   headers = {},
   baseURL = '',
-}: BaseClientOptions): Promise<T> {
+  onError,
+}: ApiRequest): Promise<T> {
   try {
     return await $fetch<T>(baseURL + url, {
       method,
@@ -24,13 +35,9 @@ export async function apiClient<T = unknown>({
         }
       },
     })
-  } catch (err: unknown) {
-    // 可能是網路或自訂丟出的 ApiError
-    if (err?.status) throw err as ApiError
-    throw {
-      status: 0,
-      message: err?.message ?? 'Network Error',
-      data: err,
-    } as ApiError
+  } catch (err: any) {
+    onError?.(err)
+    // 讓呼叫端可判斷 response?.status
+    throw err
   }
 }

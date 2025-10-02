@@ -1,5 +1,5 @@
 // app/shared/api/types.ts
-export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH'
+export type ApiMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH'
 
 export interface ApiError {
   status: number
@@ -7,9 +7,18 @@ export interface ApiError {
   data?: unknown
 }
 
+export interface ApiRequest {
+  url: string
+  method?: ApiMethod
+  body?: any
+  headers?: Record<string, string>
+  baseURL?: string
+  onError?: (err: ApiError) => void
+}
+
 export interface BaseClientOptions<TBody = unknown> {
   url: string
-  method?: Method
+  method?: ApiMethod
   body?: TBody
   headers?: Record<string, string>
   baseURL?: string
@@ -25,9 +34,4 @@ export interface AppApiOptions<TBody = unknown>
   contentType?: string // 明確指定時覆蓋
   showLoading?: boolean // 交給 UI 層實作（可選）
   onUnauthorized?: () => void // 預設導向 /login
-}
-
-export interface ExampleCreateDto {
-  name: string
-  description?: string
 }

@@ -23,7 +23,11 @@ export default defineNuxtConfig({
     'nuxt-fsd',
     '@pinia/nuxt',
   ],
-  plugins: ['~/plugins/vh.client.js', '~/plugins/element-plus.ts'],
+  plugins: [
+    '~/plugins/vh.client.js',
+    '~/plugins/element-plus.ts',
+    '~/plugins/element-loading.client.ts',
+  ],
   devtools: { enabled: true },
   app: {
     head: {
