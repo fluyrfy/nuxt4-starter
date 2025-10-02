@@ -1,4 +1,5 @@
 import { defineNuxtConfig } from 'nuxt/config'
+import pkg from './package.json'
 
 export default defineNuxtConfig({
   modules: [
@@ -9,7 +10,6 @@ export default defineNuxtConfig({
         strategy: 'no_prefix',
         defaultLocale: 'zh-TW',
         lazy: true,
-        langDir: 'locales',
         locales: [
           { code: 'zh-TW', iso: 'zh-TW', file: 'zh-TW.json', name: '繁體中文' },
           { code: 'en', iso: 'en-US', file: 'en.json', name: 'English' },
@@ -18,7 +18,6 @@ export default defineNuxtConfig({
         detectBrowserLanguage: false,
       },
     ],
-    'nuxt-swiper',
     '@nuxt/eslint',
     'nuxt-fsd',
     '@pinia/nuxt',
@@ -58,6 +57,7 @@ export default defineNuxtConfig({
     public: {
       apiBase: 'http://localhost:9402',
       wsBase: 'ws://localhost:6833',
+      appVersion: pkg.version,
     },
   },
   devServer: {
