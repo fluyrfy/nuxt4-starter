@@ -26,10 +26,10 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   app: {
     head: {
-      title: 'YGP | 智能助手 立即探索',
+      title: 'Nuxt Starter',
       meta: [{ name: 'description', content: 'Everything about - Nuxt-3' }],
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/YG_Pilot.svg' },
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com' },
         {
