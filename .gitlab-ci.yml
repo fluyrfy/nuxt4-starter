@@ -235,12 +235,15 @@ deploy:
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
       variables:
+        TARGET_ENV: 'development'
         K8S_NS: 'develop'
     - if: '$CI_COMMIT_BRANCH == "staging"'
       variables:
+        TARGET_ENV: 'staging'
         K8S_NS: 'staging'
     - if: '$CI_COMMIT_BRANCH == "production"'
       variables:
+        TARGET_ENV: 'production'
         K8S_NS: 'production'
   # 構建 k8s 可執行環境
   before_script:
@@ -251,11 +254,27 @@ deploy:
   script:
     - echo "=============== deploy ($K8S_NS) ==============="
     - |
-      if [ "$(kubectl get deployment -n $K8S_NS --insecure-skip-tls-verify=true | grep ${SERVICE_NAME//_/-} | awk '{print $1}')" ]; then
-        kubectl set image deploy ${SERVICE_NAME//_/-} ${SERVICE_NAME//_/-}=$REGISTRY_PROJECT_PATH -n $K8S_NS --insecure-skip-tls-verify=true
-        kubectl scale deployment ${SERVICE_NAME//_/-} --replicas=0 -n $K8S_NS --insecure-skip-tls-verify=true
-        kubectl scale deployment ${SERVICE_NAME//_/-} --replicas=1 -n $K8S_NS --insecure-skip-tls-verify=true
+      # === (A) 設定名稱與環境檔 ===
+      APP_NAME="${SERVICE_NAME//_/-}"                 # ← 用 - 取代 _
+      ENV_FILE=".env.${TARGET_ENV:-development}"      # ← 依分支選 .env 檔
+      echo "[info] using $ENV_FILE"
+
+      # === (B) 套用/更新 Deployment===
+      if [ "$(kubectl get deployment -n $K8S_NS --insecure-skip-tls-verify=true | grep ${APP_NAME} | awk '{print $1}')" ]; then
+        kubectl set image deploy ${APP_NAME} ${APP_NAME}=$REGISTRY_PROJECT_PATH -n $K8S_NS --insecure-skip-tls-verify=true
       else
-        mv kubernets.yml ${SERVICE_NAME//_/-}.yaml
-        kubectl apply -f ${SERVICE_NAME//_/-}.yaml -n $K8S_NS --insecure-skip-tls-verify=true
+        mv kubernets.yml ${APP_NAME}.yaml
+        kubectl apply -f ${APP_NAME}.yaml -n $K8S_NS --insecure-skip-tls-verify=true
       fi
+
+      # === (C) 由 .env.* 產生/更新 ConfigMap ===
+      CM_NAME="${APP_NAME}-env"
+      kubectl create configmap ${CM_NAME} \
+        --from-env-file="${ENV_FILE}" \
+        -n $K8S_NS --dry-run=client -o yaml | kubectl apply -f -
+
+      # === (D) 把 ConfigMap 注入 Deployment 的環境變數 ===
+      kubectl set env deployment/${APP_NAME} --from=configmap/${CM_NAME} -n $K8S_NS --insecure-skip-tls-verify=true || true
+
+      # === (E) 重啟 Deployment 讓 Pod 拿到新環境 ===
+      kubectl rollout restart deployment/${APP_NAME} -n $K8S_NS --insecure-skip-tls-verify=true

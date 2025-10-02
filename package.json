@@ -8,6 +8,7 @@
     "start:dev": "dotenv -e .env.development -- node .output/server/index.mjs",
     "start:stg": "dotenv -e .env.staging -- node .output/server/index.mjs",
     "start:prod": "dotenv -e .env.production -- node .output/server/index.mjs",
+    "start": "node .output/server/index.mjs",
     "typecheck": "nuxt typecheck",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
