@@ -1,40 +1,36 @@
-export interface ApiOptions {
-  url: string
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
-  body?: any
-  headers?: Record<string, string>
-  baseURL?: string
-  onUnauthorized?: () => void
-  onError?: (error: any) => void
-}
+// app/shared/api/client.ts
+import type { BaseClientOptions, ApiError } from './types'
 
-export const apiClient = async <T = any>({
+export async function apiClient<T = unknown>({
   url,
   method = 'GET',
   body,
   headers = {},
   baseURL = '',
-  onUnauthorized,
-  onError,
-}: ApiOptions): Promise<T> => {
+}: BaseClientOptions): Promise<T> {
   try {
-    const data = await $fetch<T>(baseURL + url, {
-      headers,
+    return await $fetch<T>(baseURL + url, {
       method,
       body,
+      headers,
       onResponse({ response }) {
-        if (response.status === 401) {
-          onUnauthorized?.()
-          throw new Error('Unauthorized')
-        }
-        if (response.status !== 200) {
-          throw response._data
+        // 非 2xx 統一丟錯（讓上層 http.ts 規格化）
+        if (response.status < 200 || response.status >= 300) {
+          throw {
+            status: response.status,
+            message: response._data?.message ?? response.statusText,
+            data: response._data,
+          } as ApiError
         }
       },
     })
-    return data
-  } catch (error) {
-    onError?.(error)
-    throw error
+  } catch (err: unknown) {
+    // 可能是網路或自訂丟出的 ApiError
+    if (err?.status) throw err as ApiError
+    throw {
+      status: 0,
+      message: err?.message ?? 'Network Error',
+      data: err,
+    } as ApiError
   }
 }

@@ -1,4 +1,4 @@
-import { appApiClient } from '~/app/api/apiService'
+import { appApiClient } from 'shared/api/types'
 
 export const exampleFeatureApi = {
   performComplexAction: async (data: { exampleId: string; action: string }) => {
