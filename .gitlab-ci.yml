@@ -1,6 +1,6 @@
 variables:
   # -----------------------------------專案打包參數-----------------------------------------------
-  BUILD_IMAGE: reg.yuntek.com.tw/common/node:20
+  BUILD_IMAGE: reg.yuntek.com.tw/common/node:22
   # PROJECT_DOMAIN: chat-dev.yuntek.com.tw
   DOMAIN_SUFFIX: 'yuntek.com.tw'
   PROJECT_PORT: 30116
