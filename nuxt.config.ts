@@ -21,6 +21,7 @@ export default defineNuxtConfig({
     'nuxt-swiper',
     '@nuxt/eslint',
     'nuxt-fsd',
+    '@pinia/nuxt',
   ],
   plugins: ['~/plugins/vh.client.js', '~/plugins/element-plus.ts'],
   devtools: { enabled: true },

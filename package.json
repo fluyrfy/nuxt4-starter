@@ -24,16 +24,12 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@agoose77/markdown-it-mermaid": "^1.1.0",
     "@element-plus/icons-vue": "^2.3.1",
     "@element-plus/nuxt": "^1.0.9",
     "@nuxtjs/i18n": "^10.1.0",
     "crypto-js": "^4.2.0",
     "element-plus": "^2.7.6",
-    "github-markdown-css": "^5.8.1",
     "js-cookie": "^3.0.5",
-    "markdown-it": "^14.1.0",
-    "mermaid": "^11.4.1",
     "nuxt": "^4.1.2",
     "nuxt-fsd": "^1.0.0",
     "nuxt-swiper": "^1.2.2",
@@ -41,8 +37,7 @@
     "the-new-css-reset": "^1.11.3",
     "uuid": "^11.0.3",
     "vue": "latest",
-    "vue-i18n": "^11.1.12",
-    "vue3-markdown-it": "^1.0.10"
+    "vue-i18n": "^11.1.12"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.0.0",
