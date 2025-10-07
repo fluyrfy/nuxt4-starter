@@ -94,6 +94,8 @@ stages:
   cp ./deploy-files/kubernets.yml ./kubernets.yml
   if [ "$USE_SSR" == 1 ]; then
   cp ./deploy-files/Dockerfile-N3SSR-n18-p39-no-overwrite ./Dockerfile
+  sed -i 's|^FROM .*node:.*|FROM reg.yuntek.com.tw/common/node:22|g' ./Dockerfile
+  sed -i '0,/^FROM /s//&\nRUN node -v \&\& npm -v/' ./Dockerfile
   fi
   sed -i "s|{API_SERVICE_NAME}|$API_SERVICE_NAME|g" ./nginx.conf
   sed -i "s|{API_SERVICE_PORT}|8080|g" ./nginx.conf
@@ -223,7 +225,8 @@ build:
       fi
     - echo "=============== docker build image (${CI_COMMIT_BRANCH}) ==============="
     - echo "Image => $REGISTRY_PROJECT_PATH"
-    - docker build -t $REGISTRY_PROJECT_PATH .
+    # - docker build -t $REGISTRY_PROJECT_PATH .
+    - docker build --pull --no-cache -t $REGISTRY_PROJECT_PATH .
     - docker login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD $REGISTRY_SERVER
     - docker push $REGISTRY_PROJECT_PATH
 
