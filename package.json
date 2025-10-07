@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier -w .",
-    "postinstall": "nuxt prepare && playwright install --with-deps",
+    "postinstall": "nuxt prepare",
     "prepare": "husky && chmod +x .husky/*",
     "lint-staged": "lint-staged",
     "gen:entity": "fsd e -s ui,model,api",
@@ -22,7 +22,8 @@
     "gen:entity:simple": "fsd e -s ui,model",
     "gen:feature:simple": "fsd f -s ui,model",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "e2e:browsers": "playwright install --with-deps"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",

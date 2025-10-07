@@ -175,6 +175,7 @@ test:e2e:
   image: reg.yuntek.com.tw/common/playwright:v1.55.0-noble
   script:
     - npm ci
+    - npm run e2e:browsers
     - npm run test:e2e
   only:
     - staging
