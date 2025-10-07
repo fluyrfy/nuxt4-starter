@@ -94,8 +94,7 @@ stages:
   cp ./deploy-files/kubernets.yml ./kubernets.yml
   if [ "$USE_SSR" == 1 ]; then
   cp ./deploy-files/Dockerfile-N3SSR-n18-p39-no-overwrite ./Dockerfile
-  sed -i 's|^FROM .*node:.*|FROM reg.yuntek.com.tw/common/node:22|g' ./Dockerfile
-  sed -i '0,/^FROM /s//&\nRUN node -v \&\& npm -v/' ./Dockerfile
+  sed -i '0,/^FROM /s|^FROM .*|FROM reg.yuntek.com.tw/common/node:22|' ./Dockerfile
   fi
   sed -i "s|{API_SERVICE_NAME}|$API_SERVICE_NAME|g" ./nginx.conf
   sed -i "s|{API_SERVICE_PORT}|8080|g" ./nginx.conf
@@ -204,6 +203,7 @@ package:
     - echo "=============== npm package (${TARGET_ENV}) ==============="
     - *build_script
     - *change_variable
+    - node -v && npm -v
   artifacts:
     paths:
       - ./*
