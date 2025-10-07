@@ -1,15 +1,16 @@
 variables:
   # -----------------------------------專案打包參數-----------------------------------------------
-  BUILD_IMAGE: reg.yuntek.com.tw/common/node-py:18.39
-  PROJECT_DOMAIN: s-present.ygpilot.ai
-  PROJECT_PORT: 30141
+  BUILD_IMAGE: reg.yuntek.com.tw/common/node:22
+  # PROJECT_DOMAIN: chat-dev.yuntek.com.tw
+  DOMAIN_SUFFIX: 'yuntek.com.tw'
+  PROJECT_PORT: 30165
   #K8S上API專案Development名稱
   API_SERVICE_NAME: common-api-develop
   #SSR參數
   USE_SSR: 1
   INTERNAL_PORT: 3000
   EXPOSE_PORT: 3000
-  LAUNCH_COMMAND: "start"
+  LAUNCH_COMMAND: 'start'
   #---------------------------------------------------------------------------------------------
   # ------------------------------------NGINX參數------------------------------------------------
   SSL_CERTIFICATE_PATH: $YUNTEK_COM_TW_CERTIFICATE_PATH
@@ -34,7 +35,7 @@ variables:
   # --------------------------------Kubernets部署參數--------------------------------------------
   # maven 打包使用的映象
   MAVEM_IMAGE: reg.yuntek.com.tw/common/maven:latest
-  # k8s 部署使用的映象 
+  # k8s 部署使用的映象
   K8S_IMAGE: reg.yuntek.com.tw/common/kubectl:v1.20.1
   # rsync 使用的映象
   RSYNC_IMAGE: reg.yuntek.com.tw/common/apidoc-rsync-ssh:latest
@@ -42,9 +43,10 @@ variables:
   SERVICE_NAME: ${CI_PROJECT_NAME}_${CI_COMMIT_BRANCH}
   #REGISTRY網域與專案位址
   REGISTRY_SERVER: $REGISTRY
-  REGISTRY_PROJECT_PATH: $REGISTRY_SERVER/$REG_CATEGORY/${CI_PROJECT_NAME}_${CI_COMMIT_BRANCH}:latest 
+  REGISTRY_TAG: $CI_COMMIT_SHORT_SHA
+  REGISTRY_PROJECT_PATH: $REGISTRY_SERVER/$REG_CATEGORY/${CI_PROJECT_NAME}_${CI_COMMIT_BRANCH}:${REGISTRY_TAG}
   # 指定 maven 本地倉庫路徑，以便做快取
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_OPTS: '-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository'
   #--------------------------------------------------------------------------------------------
 
 services:
@@ -56,6 +58,7 @@ cache:
     - node_modules/
 
 stages:
+  - test
   - package
   - build
   - deploy
@@ -91,6 +94,7 @@ stages:
   cp ./deploy-files/kubernets.yml ./kubernets.yml
   if [ "$USE_SSR" == 1 ]; then
   cp ./deploy-files/Dockerfile-N3SSR-n18-p39-no-overwrite ./Dockerfile
+  sed -i '0,/^FROM /s|^FROM .*|FROM reg.yuntek.com.tw/common/node:22|' ./Dockerfile
   fi
   sed -i "s|{API_SERVICE_NAME}|$API_SERVICE_NAME|g" ./nginx.conf
   sed -i "s|{API_SERVICE_PORT}|8080|g" ./nginx.conf
@@ -117,7 +121,7 @@ stages:
   fi
   sed -i "s|{COMMIT_HASH}|$CI_COMMIT_SHA|g" ./deploy-files/nginx-api.conf
   sed -i "s|{CommitTime}|$(git show -s --format=%ct $CI_COMMIT_SHA)|g" ./deploy-files/nginx-api.conf
-  FILES=(".env" ".env.develop" ".env.stage" ".env.prod")
+  FILES=(".env" ".env.development" ".env.staging" ".env.production")
   for FILE in "${FILES[@]}"
   do
     if [ -f "$FILE" ]; then
@@ -148,42 +152,103 @@ stages:
   echo "#-------------------------------------------------------------------------------------------------------"
 
 .build_script: &build_script |
-  npm install sass-loader --save-dev
-  npm install node-sass --save-dev
-  npm install
+  npm ci
   npm run build
+
+# 測試
+test:
+  stage: test
+  image: $BUILD_IMAGE
+  script:
+    - npm ci
+    - npm run lint
+    - npm run typecheck
+    - npm run test
+  only:
+    - develop
+    - staging
+    - production
+
+test:e2e:
+  stage: test
+  image: reg.yuntek.com.tw/common/playwright:v1.55.0-noble
+  script:
+    - npm ci
+    - npm run e2e:browsers
+    - npm run test:e2e
+  only:
+    - staging
 
 # 打包
 package:
   stage: package
   image: $BUILD_IMAGE
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+      variables:
+        TARGET_ENV: 'development'
+        PROJECT_DOMAIN: ${CI_PROJECT_NAME}-dev.${DOMAIN_SUFFIX}
+        K8S_NS: 'develop'
+    - if: '$CI_COMMIT_BRANCH == "staging"'
+      variables:
+        TARGET_ENV: 'staging'
+        PROJECT_DOMAIN: ${CI_PROJECT_NAME}-stg.${DOMAIN_SUFFIX}
+        K8S_NS: 'staging'
+    - if: '$CI_COMMIT_BRANCH == "production"'
+      variables:
+        TARGET_ENV: 'production'
+        PROJECT_DOMAIN: ${CI_PROJECT_NAME}.${DOMAIN_SUFFIX}
+        K8S_NS: 'production'
   script:
-    - echo "=============== npm package  ==============="
-    - export TARGET_ENV='stage'
+    - echo "=============== npm package (${TARGET_ENV}) ==============="
+    - *build_script
     - *change_variable
-  only:
-    - staging
+    - node -v && npm -v
   artifacts:
     paths:
       - ./*
-
     expire_in: 10min
 
 # 構建docker映象並推送到映象倉庫
 build:
   stage: build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_COMMIT_BRANCH == "staging"'
+    - if: '$CI_COMMIT_BRANCH == "production"'
   script:
-    - echo "=============== docker build image  ==============="
-    - docker build -t $REGISTRY_PROJECT_PATH .
+    - set -euo pipefail
+    # 若變數區沒有帶到 REGISTRY_TAG，用短 SHA，fallback 長 SHA 取前8碼
+    - |
+      if [ -z "${REGISTRY_TAG:-}" ]; then
+        export REGISTRY_TAG="$(echo "${CI_COMMIT_SHORT_SHA:-$CI_COMMIT_SHA}" | cut -c1-8)"
+        export REGISTRY_PROJECT_PATH="$REGISTRY_SERVER/$REG_CATEGORY/${CI_PROJECT_NAME}_${CI_COMMIT_BRANCH}:$REGISTRY_TAG"
+      fi
+    - echo "=============== docker build image (${CI_COMMIT_BRANCH}) ==============="
+    - echo "Image => $REGISTRY_PROJECT_PATH"
+    # - docker build -t $REGISTRY_PROJECT_PATH .
+    - docker build --pull --no-cache -t $REGISTRY_PROJECT_PATH .
     - docker login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD $REGISTRY_SERVER
     - docker push $REGISTRY_PROJECT_PATH
-  only:
-    - staging
 
 # 使用 k8s 部署
 deploy:
   stage: deploy
   image: $K8S_IMAGE
+  # 依分支帶 namespace（取代 only）
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+      variables:
+        TARGET_ENV: 'development'
+        K8S_NS: 'develop'
+    - if: '$CI_COMMIT_BRANCH == "staging"'
+      variables:
+        TARGET_ENV: 'staging'
+        K8S_NS: 'staging'
+    - if: '$CI_COMMIT_BRANCH == "production"'
+      variables:
+        TARGET_ENV: 'production'
+        K8S_NS: 'production'
   # 構建 k8s 可執行環境
   before_script:
     - mkdir -p /etc/kubernetes
@@ -191,15 +256,29 @@ deploy:
     - echo "export KUBECONFIG=/etc/kubernetes/admin.conf" >> ~/.bash_profile
     - source ~/.bash_profile
   script:
-    - export K8S_NS=stage
-    - echo "=============== deploy  ==============="
-    - if [ "$(kubectl get deployment -n $K8S_NS --insecure-skip-tls-verify=true | grep ${SERVICE_NAME//_/-} | awk '{print $1}')" ]; then
-    - kubectl set image deploy ${SERVICE_NAME//_/-} ${SERVICE_NAME//_/-}=$REGISTRY_PROJECT_PATH -n $K8S_NS --insecure-skip-tls-verify=true
-    - kubectl scale deployment ${SERVICE_NAME//_/-} --replicas=0 -n $K8S_NS --insecure-skip-tls-verify=true
-    - kubectl scale deployment ${SERVICE_NAME//_/-} --replicas=1 -n $K8S_NS --insecure-skip-tls-verify=true
-    - else
-    - mv kubernets.yml ${SERVICE_NAME//_/-}.yaml
-    - kubectl apply -f ${SERVICE_NAME//_/-}.yaml -n $K8S_NS --insecure-skip-tls-verify=true
-    - fi
-  only:
-    - staging
+    - echo "=============== deploy ($K8S_NS) ==============="
+    - |
+      # === (A) 設定名稱與環境檔 ===
+      APP_NAME="${SERVICE_NAME//_/-}"                 # ← 用 - 取代 _
+      ENV_FILE=".env.${TARGET_ENV:-development}"      # ← 依分支選 .env 檔
+      echo "[info] using $ENV_FILE"
+
+      # === (B) 套用/更新 Deployment===
+      if [ "$(kubectl get deployment -n $K8S_NS --insecure-skip-tls-verify=true | grep ${APP_NAME} | awk '{print $1}')" ]; then
+        kubectl set image deploy ${APP_NAME} ${APP_NAME}=$REGISTRY_PROJECT_PATH -n $K8S_NS --insecure-skip-tls-verify=true
+      else
+        mv kubernets.yml ${APP_NAME}.yaml
+        kubectl apply -f ${APP_NAME}.yaml -n $K8S_NS --insecure-skip-tls-verify=true
+      fi
+
+      # === (C) 由 .env.* 產生/更新 ConfigMap ===
+      CM_NAME="${APP_NAME}-env"
+      kubectl create configmap ${CM_NAME} \
+        --from-env-file="${ENV_FILE}" \
+        -n $K8S_NS --dry-run=client -o yaml | kubectl apply -f -
+
+      # === (D) 把 ConfigMap 注入 Deployment 的環境變數 ===
+      kubectl set env deployment/${APP_NAME} --from=configmap/${CM_NAME} -n $K8S_NS --insecure-skip-tls-verify=true || true
+
+      # === (E) 重啟 Deployment 讓 Pod 拿到新環境 ===
+      kubectl rollout restart deployment/${APP_NAME} -n $K8S_NS --insecure-skip-tls-verify=true

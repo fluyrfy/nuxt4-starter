@@ -1,28 +1,42 @@
+import { defineNuxtConfig } from 'nuxt/config'
+import pkg from './package.json'
+
 export default defineNuxtConfig({
-  typescript: {
-    typeCheck: true,
+  nitro: {
+    preset: 'node-server',
   },
-  css: ['element-plus/dist/index.css', '@/assets/scss/all.scss'],
-  vite: {
-    css: {
-      preprocessorOptions: {
-        scss: {
-          additionalData: '@import "assets/scss/config/_mixins.scss";',
-        },
+  modules: [
+    '@element-plus/nuxt',
+    [
+      '@nuxtjs/i18n',
+      {
+        strategy: 'no_prefix',
+        defaultLocale: 'zh-TW',
+        lazy: true,
+        locales: [
+          { code: 'zh-TW', iso: 'zh-TW', file: 'zh-TW.json', name: '繁體中文' },
+          { code: 'en', iso: 'en-US', file: 'en.json', name: 'English' },
+        ],
+        vueI18n: './i18n.config.ts',
+        detectBrowserLanguage: false,
       },
-    },
-  },
-  modules: ['@element-plus/nuxt', '@nuxtjs/i18n', 'nuxt-swiper'],
-  devServer: {
-    host: '0.0.0.0',
-    port: 3000,
-  },
+    ],
+    '@nuxt/eslint',
+    'nuxt-fsd',
+    '@pinia/nuxt',
+  ],
+  plugins: [
+    '~/plugins/vh.client.js',
+    '~/plugins/element-plus.ts',
+    '~/plugins/element-loading.client.ts',
+  ],
+  devtools: { enabled: true },
   app: {
     head: {
-      title: 'YGP | 智能助手 立即探索',
+      title: 'Nuxt Starter',
       meta: [{ name: 'description', content: 'Everything about - Nuxt-3' }],
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/YG_Pilot.svg' },
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com' },
         {
@@ -41,35 +55,28 @@ export default defineNuxtConfig({
       script: [],
     },
   },
-  i18n: {
-    defaultLocale: 'zh',
-    strategy: 'no_prefix',
-    langDir: 'locales/',
-    locales: [
-      {
-        code: 'en',
-        iso: 'en-US',
-        file: 'en-US.js',
-      },
-      {
-        code: 'zh',
-        iso: 'zh-TW',
-        file: 'zh-TW.js',
-      },
-    ],
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'i18n_redirected',
-      redirectOn: 'root',
-    },
-  },
+  css: ['element-plus/dist/index.css', '@/assets/scss/base/global.scss'],
   runtimeConfig: {
     public: {
-      API_BASE: process.env.API_BASE || 'http://localhost:18187',
-      wsUrl: process.env.WS_URL || 'ws://localhost:18187',
-      ENCODED_KEY: process.env.ENCODED_KEY,
+      apiBase: 'http://localhost:9402',
+      wsBase: 'ws://localhost:6833',
+      appVersion: pkg.version,
     },
   },
-  plugins: ['~/plugins/vh.client.js', '~/plugins/element-plus.ts'],
-  devtools: { enabled: true },
+  devServer: {
+    host: '0.0.0.0',
+    port: 3000,
+  },
+  vite: {
+    css: {
+      preprocessorOptions: {
+        scss: {
+          additionalData: '@use "~/assets/scss/tools" as *;',
+        },
+      },
+    },
+  },
+  typescript: {
+    typeCheck: true,
+  },
 })
