@@ -48,6 +48,9 @@ variables:
   # 指定 maven 本地倉庫路徑，以便做快取
   MAVEN_OPTS: '-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository'
   #--------------------------------------------------------------------------------------------
+  # -----------------------------------修復 ci bug -----------------------------------------------
+  GIT_STRATEGY: 'clone' # 每次全新 clone，避免沿用舊工作目錄的 shallow.lock
+  GIT_DEPTH: '0' # 預設 commit深度"50"；"0"為完整歷史
 
 services:
   - name: reg.yuntek.com.tw/common/docker:19.03.12
@@ -157,7 +160,7 @@ stages:
 
 workflow:
   rules:
-    - if: $CI_COMMIT_TAG # 打 tag 不建
+    - if: '$CI_COMMIT_TAG' # 打 tag 不建
       when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"' # 有 MR 就建管線
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(develop|staging|production)$/' # 只允許 3 支分支的 push 建管線
@@ -167,9 +170,6 @@ workflow:
 default:
   # 推新 commit 會自動中斷舊 pipeline
   interruptible: true
-  variables:
-    GIT_STRATEGY: 'clone' # 每次全新 clone，避免沿用舊工作目錄的 shallow.lock
-    GIT_DEPTH: '0' # 預設 commit深度"50"；"0"為完整歷史
 
 # 測試
 test:
