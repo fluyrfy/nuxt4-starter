@@ -155,52 +155,73 @@ stages:
   npm ci
   npm run build
 
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"' # 有 MR 就建管線
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(develop|staging|production)$' # 只允許 3 支分支的 push 建管線
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_TAG' # 打 tag 不建
+      when: never
+    - when: never # 其他來源一律不要建
+
+# 預設
+default:
+  # 推新 commit 會自動中斷舊 pipeline
+  interruptible: true
+
 # 測試
 test:
   stage: test
   image: $BUILD_IMAGE
+  rules:
+    # 在 MR 也跑，讓「流水線必須成功」可以擋掉不合格的 MR
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # 分支有 commit（含 MR 合併後的 merge commit）也要跑
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(develop|staging|production)$/'
+    # 其他情況不跑
+    - when: never
   script:
     - npm ci
     - npm run lint
     - npm run typecheck
     - npm run test
-  only:
-    - develop
-    - staging
-    - production
 
 test:e2e:
   stage: test
   image: reg.yuntek.com.tw/common/playwright:v1.55.0-noble
+  rules:
+    # 只有送進 staging 的 MR 才跑 E2E
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+    # 或者 staging 分支有 push（合併後）也跑
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging"'
+    - when: never
   script:
     - npm ci
-    - npm run e2e:browsers
+    - if [ -d /ms-playwright ]; then echo "✔ Browsers preinstalled, skip install"; else npm run e2e:browsers; fi
     - npm run test:e2e
-  only:
-    - staging
 
 # 打包
 package:
   stage: package
   image: $BUILD_IMAGE
   rules:
-    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"'
       variables:
         TARGET_ENV: 'development'
         PROJECT_DOMAIN: ${CI_PROJECT_NAME}-dev.${DOMAIN_SUFFIX}
         K8S_NS: 'develop'
-    - if: '$CI_COMMIT_BRANCH == "staging"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging"'
       variables:
         TARGET_ENV: 'staging'
         PROJECT_DOMAIN: ${CI_PROJECT_NAME}-stg.${DOMAIN_SUFFIX}
         K8S_NS: 'staging'
-    - if: '$CI_COMMIT_BRANCH == "production"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "production"'
       variables:
         TARGET_ENV: 'production'
         PROJECT_DOMAIN: ${CI_PROJECT_NAME}.${DOMAIN_SUFFIX}
         K8S_NS: 'production'
+    - when: never
   script:
-    - echo "=============== npm package (${TARGET_ENV}) ==============="
+    - echo "=============== npm package ($CI_COMMIT_BRANCH) ==============="
     - *build_script
     - *change_variable
     - node -v && npm -v
@@ -213,9 +234,8 @@ package:
 build:
   stage: build
   rules:
-    - if: '$CI_COMMIT_BRANCH == "develop"'
-    - if: '$CI_COMMIT_BRANCH == "staging"'
-    - if: '$CI_COMMIT_BRANCH == "production"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(develop|staging|production)$/'
+    - when: never
   script:
     - set -euo pipefail
     # 若變數區沒有帶到 REGISTRY_TAG，用短 SHA，fallback 長 SHA 取前8碼
@@ -234,18 +254,20 @@ build:
 # 使用 k8s 部署
 deploy:
   stage: deploy
+  interruptible: false
+  resource_group: '$CI_COMMIT_BRANCH' # 同一分支部署排隊、避免互蓋
   image: $K8S_IMAGE
   # 依分支帶 namespace（取代 only）
   rules:
-    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"'
       variables:
         TARGET_ENV: 'development'
         K8S_NS: 'develop'
-    - if: '$CI_COMMIT_BRANCH == "staging"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "staging"'
       variables:
         TARGET_ENV: 'staging'
         K8S_NS: 'staging'
-    - if: '$CI_COMMIT_BRANCH == "production"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "production"'
       variables:
         TARGET_ENV: 'production'
         K8S_NS: 'production'
