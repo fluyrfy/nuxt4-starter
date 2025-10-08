@@ -173,8 +173,6 @@ test:
   stage: test
   image: $BUILD_IMAGE
   rules:
-    - if: '$CI_COMMIT_TAG'
-      when: never
     # 在 MR 也跑，讓「流水線必須成功」可以擋掉不合格的 MR
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     # 分支有 commit（含 MR 合併後的 merge commit）也要跑
@@ -191,8 +189,6 @@ test:e2e:
   stage: test
   image: reg.yuntek.com.tw/common/playwright:v1.55.0-noble
   rules:
-    - if: '$CI_COMMIT_TAG'
-      when: never
     # 只有送進 staging 的 MR 才跑 E2E
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
     # 或者 staging 分支有 push（合併後）也跑
@@ -208,8 +204,6 @@ package:
   stage: package
   image: $BUILD_IMAGE
   rules:
-    - if: '$CI_COMMIT_TAG'
-      when: never
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"'
       variables:
         TARGET_ENV: 'development'
@@ -240,8 +234,6 @@ package:
 build:
   stage: build
   rules:
-    - if: '$CI_COMMIT_TAG'
-      when: never
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(develop|staging|production)$/'
     - when: never
   script:
@@ -267,8 +259,6 @@ deploy:
   image: $K8S_IMAGE
   # 依分支帶 namespace（取代 only）
   rules:
-    - if: '$CI_COMMIT_TAG'
-      when: never
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"'
       variables:
         TARGET_ENV: 'development'
