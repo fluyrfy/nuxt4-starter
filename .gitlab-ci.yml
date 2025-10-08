@@ -167,6 +167,9 @@ workflow:
 default:
   # 推新 commit 會自動中斷舊 pipeline
   interruptible: true
+  variables:
+    GIT_STRATEGY: 'clone' # 每次全新 clone，避免沿用舊工作目錄的 shallow.lock
+    GIT_DEPTH: '0' # 預設 commit深度"50"；"0"為完整歷史
 
 # 測試
 test:
