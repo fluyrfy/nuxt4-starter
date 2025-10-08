@@ -3,7 +3,7 @@ variables:
   BUILD_IMAGE: reg.yuntek.com.tw/common/node:22
   # PROJECT_DOMAIN: chat-dev.yuntek.com.tw
   DOMAIN_SUFFIX: 'yuntek.com.tw'
-  PROJECT_PORT: 30165
+  # PROJECT_PORT: 30165
   #K8S上API專案Development名稱
   API_SERVICE_NAME: common-api-develop
   #SSR參數
@@ -224,6 +224,8 @@ package:
         PROJECT_DOMAIN: ${CI_PROJECT_NAME}.${DOMAIN_SUFFIX}
         K8S_NS: 'production'
     - when: never
+  environment:
+    name: $K8S_NS
   script:
     - echo "=============== npm package ($CI_COMMIT_BRANCH) ==============="
     - *build_script
