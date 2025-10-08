@@ -65,6 +65,7 @@ stages:
   - package
   - build
   - deploy
+  - sync
   - nginx
 
 .change_variable: &change_variable |
@@ -307,3 +308,35 @@ deploy:
 
       # === (E) 重啟 Deployment 讓 Pod 拿到新環境 ===
       kubectl rollout restart deployment/${APP_NAME} -n $K8S_NS --insecure-skip-tls-verify=true
+
+# --- 自動同步 staging → develop ---
+sync-develop:
+  stage: sync
+  image: $BUILD_IMAGE
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "staging" && $CI_PIPELINE_SOURCE == "push"'
+      when: on_success
+  before_script:
+    - git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+  script:
+    - git fetch origin develop staging
+    - git checkout develop || git checkout -b develop origin/develop
+    - git merge --ff-only origin/staging
+    - git push origin develop
+  allow_failure: false
+
+# --- 自動同步 production → staging ---
+sync-staging:
+  stage: sync
+  image: $BUILD_IMAGE
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "production" && $CI_PIPELINE_SOURCE == "push"'
+      when: on_success
+  before_script:
+    - git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+  script:
+    - git fetch origin staging production
+    - git checkout staging || git checkout -b staging origin/staging
+    - git merge --ff-only origin/production
+    - git push origin staging
+  allow_failure: false
