@@ -1,103 +1,235 @@
-# nuxt3_frontend
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://git.talentek.com.tw/frontend/nuxt3_frontend.git
-git branch -M develop
-git push -uf origin develop
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://git.talentek.com.tw/frontend/nuxt3_frontend/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# Nuxt Starter
 
 ---
 
-# Editing this README
+## 1) 快速開始
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### 需求
 
-## Suggestions for a good README
+- Node 20.19.3
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### 一鍵啟動
 
-## Name
+    # 安裝依賴
+    npm ci
 
-Choose a self-explaining name for your project.
+    # 本地開發
+    npm run dev
 
-## Description
+    # 建置產出
+    npm run build
 
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+    # 本地預覽 (若適用)
+    <start-script>   # 例：start:dev 或 start:stg
 
-## Badges
+---
 
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## 2) 指令對照表
 
-## Visuals
+> 對應 `package.json` 的 `scripts`；。
 
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+#### Core（啟動 / 建置）
 
-## Installation
+| 目的         | 指令                 | 備註                                             |
+| ------------ | -------------------- | ------------------------------------------------ |
+| 安裝依賴     | `npm ci`             | 本地首次也可 `npm install`                       |
+| 本地開發     | `npm run dev`        | 使用 `.env.development`（`nuxt dev --dotenv …`） |
+| 建置         | `npm run build`      | 產出 `.output/`                                  |
+| 啟動（dev）  | `npm run start:dev`  | 載入 `.env.development`                          |
+| 啟動（stg）  | `npm run start:stg`  | 載入 `.env.staging`                              |
+| 啟動（prod） | `npm run start:prod` | 載入 `.env.production`                           |
 
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+#### 品質（型別 / Lint / 格式化）
 
-## Usage
+| 目的      | 指令                | 備註             |
+| --------- | ------------------- | ---------------- |
+| 型別檢查  | `npm run typecheck` | Nuxt typecheck   |
+| Lint      | `npm run lint`      | ESLint 全專案    |
+| Lint 修復 | `npm run lint:fix`  | 自動修復可修項目 |
+| 格式化    | `npm run format`    | Prettier `-w .`  |
 
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+#### Git Hooks / 專案準備
 
-## Support
+| 目的               | 指令                  | 備註                              |
+| ------------------ | --------------------- | --------------------------------- |
+| 安裝後準備         | `npm run postinstall` | `nuxt prepare`                    |
+| 設定 Husky         | `npm run prepare`     | 初始化 Husky、`chmod +x .husky/*` |
+| lint-staged 執行器 | `npm run lint-staged` | 由 Husky hook 觸發                |
 
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+#### 產物框架（FSD 結構）
 
-## Roadmap
+| 目的                 | 指令                         | 備註                    |
+| -------------------- | ---------------------------- | ----------------------- |
+| 產生 Entity（完整）  | `npm run gen:entity`         | `fsd e -s ui,model,api` |
+| 產生 Feature（完整） | `npm run gen:feature`        | `fsd f -s ui,model,api` |
+| 產生 Widget（完整）  | `npm run gen:widget`         | `fsd w -s ui,model`     |
+| 產生 Entity（精簡）  | `npm run gen:entity:simple`  | `fsd e -s ui,model`     |
+| 產生 Feature（精簡） | `npm run gen:feature:simple` | `fsd f -s ui,model`     |
 
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+#### 測試
 
-## Contributing
+| 目的       | 指令                   | 備註                             |
+| ---------- | ---------------------- | -------------------------------- |
+| 單元測試   | `npm test`             | Vitest（`"test": "vitest run"`） |
+| 端對端測試 | `npm run test:e2e`     | Playwright                       |
+| 安裝瀏覽器 | `npm run e2e:browsers` | `playwright install --with-deps` |
 
-State if you are open to contributions and what your requirements are for accepting them.
+---
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## 3) 設定與密鑰
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+- 環境檔：根目錄放置 .env\*
+  - .env.development / .env.staging / .env.production
+- 請勿把密鑰提交到 Git：改用 GitLab CI 變數或密鑰管理
+- **命名規範**
+  - **公開給瀏覽器**：`NUXT_PUBLIC_*`（例如：`NUXT_PUBLIC_API_BASE`）
+  - **僅伺服器端**：`NUXT_*`（例如：`NUXT_API_SECRET`）
+- **原則**
+  - 值放 `.env.*`，**不要**在應用程式中用 `process.env.FOO`；改用 `useRuntimeConfig()`。
+  - 在 `nuxt.config.ts` 只負責**宣告預設值**與型別。
+- 優先順序（高→低）：GitLab CI 變數 ＞ .env.\* 檔 ＞ 預設值
 
-## Authors and acknowledgment
+---
 
-Show your appreciation to those who have contributed to the project.
+## 4) 分支與發版
 
-## License
+完整規範請見：[Git Flow Handbook](https://git.yuntek.com.tw/handbook/git-flow)
 
-For open source projects, say how it is licensed.
+---
 
-## Project status
+## 5) 程式品質
 
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+在 MR 與分支 Push 會跑以下檢查（依 .gitlab-ci.yml）：
+
+- lint：規範程式風格
+- typecheck：型別正確性
+- test：單元測試
+- test:e2e：E2E（只在送 staging 的 MR 或 staging 分支執行）
+
+---
+
+## 6) 環境與網址
+
+| 環境        | 分支       | 範例網址                          |
+| ----------- | ---------- | --------------------------------- |
+| 開發 (dev)  | develop    | https://<project>-dev.example.com |
+| 驗收 (stg)  | staging    | https://<project>-stg.example.com |
+| 正式 (prod) | production | https://<project>.example.com     |
+
+---
+
+## 7) 專案結構
+
+> 採用 [FSD (Feature-Sliced Design)](https://feature-sliced.design/) 思路：由「功能」拆分，而非僅由頁面或技術層拆分。
+
+<pre>
+project-root/
+├─ .editorconfig
+├─ .env.development
+├─ .env.production
+├─ .env.staging
+├─ .eslintignore
+├─ .eslintrc.cjs
+├─ .gitignore
+├─ .husky/
+│  ├─ _
+│  │  └─ .gitignore
+│  └─ pre-commit
+├─ .nvmrc
+├─ .prettierignore
+├─ .prettierrc
+├─ README.md
+├─ app/                              # Nuxt 應用根目錄（FSD 放在此層）
+│  ├─ assets/                        # 樣式/圖片等資產（Nuxt 也支援專用 assets/ 根目錄）
+│  │  └─ scss/
+        ├─ base/
+        │  └─ global.scss             # 入口（reset、normalize、:root CSS vars、排版）
+        └─ tools/                     # 只放「工具」：變數、函式、mixin（不輸出 CSS）
+          ├─ _variables.scss         # SASS 變數
+          ├─ _mixins.scss            # 共用 mixins
+          └─ _index.scss             # 統一匯出（@forward）
+│  │  └─ images/
+│  ├─ composables/                   # 可重用組合函式
+│  │  └─ useExample.ts
+│  ├─ entities/                      # FSD: 業務實體（User/Product…）
+│  │  └─ example/
+│  │     ├─ api/
+│  │     │  └─ index.ts
+│  │     ├─ model/
+│  │     │  ├─ index.ts
+│  │     │  └─ types.ts
+│  │     └─ ui/
+│  │        └─ ExampleCard.vue
+│  ├─ features/                      # FSD: 使用者動作/用例（AddToCart/SignIn…）
+│  │  └─ example/
+│  │     ├─ model/
+│  │     │  └─ index.ts
+│  │     └─ ui/
+│  │        └─ ExampleButton.vue
+│  ├─ layouts/                       # 版型
+│  │  └─ default.vue
+│  ├─ middleware/                    # 中介層
+│  │  └─ auth.global.ts
+│  ├─ pages/                         # 路由頁
+│  │  ├─ index.vue
+│  ├─ plugins/                       # Nuxt 插件
+│  │  └─ example.client.ts
+│  ├─ server/                        # Nitro/伺服器端路由/處理
+│  │  ├─ api/
+│  │  └─ middleware/
+│  │     └─ example.ts
+│  ├─ shared/                        # FSD: 共用庫（ui/lib/api/config/types）
+│  │  ├─ api/                        # HTTP 客戶端/端點封裝
+│  │  │  └─ http.ts
+│  │  ├─ config/                     # 常數/設定
+│  │  │  └─ runtime.ts
+│  │  ├─ lib/                        # 工具/helpers
+│  │  │  └─ date.ts
+│  │  ├─ types/                      # 型別定義
+│  │  │  └─ common.ts
+│  │  └─ ui/                         # 共用 UI 元件
+│  │     └─ BaseButton.vue
+│  ├─ stores/                        # Pinia stores
+│  │  └─ counter.ts
+│  ├─ utils/                         # 工具集
+│  │  └─ logger.ts
+│  └─ widgets/                       # FSD: 可複用頁級區塊（Header 等）
+│     └─ example/
+│        └─ ui/
+│           └─ ExampleHeader.vue
+├─ i18n/                             # 多國語言資源
+│  └─ locales/
+│     ├─ en.json
+│     └─ zh-TW.json
+├─ nuxt.config.ts                    # 只宣告預設/型別（值由 .env.* 注入）
+├─ package.json
+├─ playwright.config.ts
+├─ public/                           # 靜態資源
+│  └─ favicon.ico
+├─ tests/                            # 測試（unit/e2e）
+│  ├─ e2e/
+│  │  └─ example.spec.ts
+│  └─ unit/
+│     └─ example.spec.ts
+├─ tsconfig.json
+└─ vitest.config.ts
+</pre>
+
+### FSD 約定
+
+- 依賴方向：shared → entities → features → widgets → pages → app
+- 共用程式放：shared/{ui, lib, api, config, styles}
+- 實體放：entities/entity/{ui, model, api}
+- 功能放：features/feature/{ui, model, api}
+- Widget：由多個 feature/entity 組成，用於頁面區塊
+- 頁面（pages）：只組版面與組裝，不直接呼叫低層模型
+- 測試：就近（同資料夾）或集中 tests/，一致即可
+- 命名：檔案 kebab-case；型別/類別 PascalCase；函式/變數 camelCase
+- 匯出：每層提供 index.ts（barrel）匯出公開 API
+
+### 參考資料
+
+- 📘 [Applying FSD in Nuxt 3 (community example)](https://github.com/RomanVtiurin/nuxt3-feature-sliced)
+- 🧱 [Feature-Sliced Architecture applied to Vue/Nuxt (discussion)](https://github.com/feature-sliced/documentation/discussions/483)
+
+**Maintainer:** Frank Liao (@frank.l)
