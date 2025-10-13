@@ -2,6 +2,11 @@
   "name": "nuxt-app",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20.19.3 <23",
+    "npm": "10.x"
+  },
+  "packageManager": "npm@10.8.2",
   "scripts": {
     "dev": "nuxt dev --dotenv .env.development",
     "build": "nuxt build",
