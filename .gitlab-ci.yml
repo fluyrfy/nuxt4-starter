@@ -65,7 +65,6 @@ stages:
   - package
   - build
   - deploy
-  # - sync
   - nginx
 
 .change_variable: &change_variable |
