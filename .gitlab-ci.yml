@@ -327,6 +327,14 @@ deploy:
       ls -la .env* || true
       test -s "$ENV_FILE" || { echo "[ERROR] $ENV_FILE 不存在或為空"; exit 1; }
 
+      # === ✅ 若 Namespace 不存在就建立 ===
+      if ! kubectl get ns $K8S_NS --insecure-skip-tls-verify=true >/dev/null 2>&1; then
+        echo "[info] Namespace $K8S_NS 不存在，開始建立..."
+        kubectl create ns $K8S_NS --insecure-skip-tls-verify=true
+      else
+        echo "[info] Namespace $K8S_NS 已存在。"
+      fi
+
       # === (B) 套用/更新 Deployment===
       if [ "$(kubectl get deployment -n $K8S_NS --insecure-skip-tls-verify=true | grep ${APP_NAME} | awk '{print $1}')" ]; then
         kubectl set image deploy ${APP_NAME} ${APP_NAME}=$REGISTRY_PROJECT_PATH -n $K8S_NS --insecure-skip-tls-verify=true
