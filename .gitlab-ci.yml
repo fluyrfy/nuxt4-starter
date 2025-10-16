@@ -230,9 +230,11 @@ package:
     - *build_script
     - *change_variable
     - node -v && npm -v
+    - ls -la .env* || true
   artifacts:
     paths:
       - ./*
+      - .env*
     expire_in: 10min
 
 # 構建docker映象並推送到映象倉庫
@@ -262,6 +264,9 @@ deploy:
   interruptible: false
   resource_group: '$CI_COMMIT_BRANCH' # 同一分支部署排隊、避免互蓋
   image: $K8S_IMAGE
+  needs:
+    - job: package
+      artifacts: true
   # 依分支帶 namespace（取代 only）
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"'
@@ -289,6 +294,8 @@ deploy:
       APP_NAME="${SERVICE_NAME//_/-}"                 # ← 用 - 取代 _
       ENV_FILE=".env.${TARGET_ENV:-development}"      # ← 依分支選 .env 檔
       echo "[info] using $ENV_FILE"
+      ls -la .env* || true
+      test -s "$ENV_FILE" || { echo "[ERROR] $ENV_FILE 不存在或為空"; exit 1; }
 
       # === (B) 套用/更新 Deployment===
       if [ "$(kubectl get deployment -n $K8S_NS --insecure-skip-tls-verify=true | grep ${APP_NAME} | awk '{print $1}')" ]; then
