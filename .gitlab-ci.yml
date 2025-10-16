@@ -265,6 +265,9 @@ build:
   needs:
     - job: package
       artifacts: true
+  artifacts:
+    paths:
+      - kubernets.yml
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(develop|staging|production)$/'
     - when: never
@@ -292,6 +295,9 @@ deploy:
   image: $K8S_IMAGE
   needs:
     - job: build
+      artifacts: true
+    - job: package
+      artifacts: true
   environment:
     name: $K8S_NS
   # 依分支帶 namespace（取代 only）
