@@ -256,6 +256,7 @@ package:
     paths:
       - ./*
       - .env*
+      - kubernets.yml
     expire_in: 10min
 
 # 構建docker映象並推送到映象倉庫
