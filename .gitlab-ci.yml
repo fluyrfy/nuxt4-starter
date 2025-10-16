@@ -345,6 +345,28 @@ deploy:
       # === (E) 重啟 Deployment 讓 Pod 拿到新環境 ===
       kubectl rollout restart deployment/${APP_NAME} -n $K8S_NS --insecure-skip-tls-verify=true
 
+      # === (F) 若 Service 不存在則建立 ===
+      if ! kubectl get svc ${APP_NAME} -n $K8S_NS --insecure-skip-tls-verify=true >/dev/null 2>&1; then
+        echo "[info] Service ${APP_NAME} 不存在，開始建立..."
+        cat <<EOF | kubectl apply -n $K8S_NS -f -
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: ${APP_NAME}
+      spec:
+        selector:
+          app: ${APP_NAME}
+        type: NodePort
+        ports:
+          - port: 3000
+            targetPort: 3000
+            nodePort: ${PROJECT_PORT}
+            protocol: TCP
+      EOF
+      else
+        echo "[info] Service ${APP_NAME} 已存在，略過建立。"
+      fi
+
 # --- 自動同步 staging → develop ---
 # sync-develop:
 #   stage: sync
