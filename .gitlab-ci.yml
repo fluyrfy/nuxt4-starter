@@ -227,6 +227,16 @@ package:
     name: $K8S_NS
   script:
     - echo "=============== npm package ($CI_COMMIT_BRANCH) ==============="
+    - |
+      ENV_FILE=".env.${TARGET_ENV}"
+      if [ -f "$ENV_FILE" ]; then
+        echo "[info] 使用 $ENV_FILE"
+        cp "$ENV_FILE" .env
+        cat .env | head -n 5  # 驗證檔案內容(只顯示前5行)
+      else
+        echo "[ERROR] $ENV_FILE 不存在!"
+        exit 1
+      fi
     - *build_script
     - *change_variable
     - node -v && npm -v
