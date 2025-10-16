@@ -237,6 +237,17 @@ package:
         echo "[ERROR] $ENV_FILE 不存在!"
         exit 1
       fi
+
+    # ✅ [新增] ---- Debug .env.* 的內容與存在狀況 ----
+    - echo "[info] $ENV_FILE 內容前 10 行"
+    - head -n 10 "$ENV_FILE" || echo "$ENV_FILE 不存在"
+    - echo "[info] 檢查 artifacts"
+    - ls -la .env* || true
+    - find . -type f -maxdepth 2 -name ".env*" -exec ls -la {} \;
+    - echo "[debug] env checksum"
+    - md5sum .env* | sort
+    # ✅ ----------------------------------------------
+
     - *build_script
     - *change_variable
     - node -v && npm -v
@@ -250,6 +261,9 @@ package:
 # 構建docker映象並推送到映象倉庫
 build:
   stage: build
+  needs:
+    - job: package
+      artifacts: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^(develop|staging|production)$/'
     - when: never
@@ -271,12 +285,12 @@ build:
 # 使用 k8s 部署
 deploy:
   stage: deploy
+  when: on_success
   interruptible: false
   resource_group: '$CI_COMMIT_BRANCH' # 同一分支部署排隊、避免互蓋
   image: $K8S_IMAGE
   needs:
-    - job: package
-      artifacts: true
+    - job: build
   # 依分支帶 namespace（取代 only）
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"'
@@ -299,6 +313,10 @@ deploy:
     - source ~/.bash_profile
   script:
     - echo "=============== deploy ($K8S_NS) ==============="
+    - ls -la .env* || true
+    - echo "[debug] env checksum"
+    - md5sum .env* | sort
+    - head -n 10 ".env.${TARGET_ENV}" || echo ".env.${TARGET_ENV} 不存在"
     - |
       # === (A) 設定名稱與環境檔 ===
       APP_NAME="${SERVICE_NAME//_/-}"                 # ← 用 - 取代 _
