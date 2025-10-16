@@ -232,4 +232,92 @@ project-root/
 - 📘 [Applying FSD in Nuxt 3 (community example)](https://github.com/RomanVtiurin/nuxt3-feature-sliced)
 - 🧱 [Feature-Sliced Architecture applied to Vue/Nuxt (discussion)](https://github.com/feature-sliced/documentation/discussions/483)
 
+## CSS 命名與組織（FSD + BEM）
+
+> 配合 FSD：每個 slice / feature / widget 的樣式限定在自己的範圍。
+
+### 規範概要
+
+- 採用 **BEM**：`Block__Element--Modifier`
+- 每個 slice 的樣式都在該 slice 內，避免全域污染
+- 禁用 ID 選擇器；避免深層複雜選擇器
+
+### 命名原則
+
+- Block 以該 slice/元件名為前綴，例如：`user-card`
+- Element 僅一層：不寫 `user-card__header__title`
+  - 方案 A：長元素名 `user-card__header-title`
+  - 方案 B：把 `header` 拆成新的子 Block：`user-card-header`
+- Modifier 僅描述狀態或樣式變體：`--highlighted`, `--disabled`
+
+### 檔案位置（Nuxt 例）
+
+- 共用工具（變數/mixins）：`app/assets/scss/tools/`
+- 全域底層（reset/normalize/root vars）：`app/assets/scss/base/global.scss`
+- 各 slice 的樣式放在該 slice 目錄下（例如 `app/widgets/user-card/ui/`）
+
+### 範例 1：長元素名
+
+SCSS：
+.user-card {
+display: grid;
+gap: 12px;
+
+&--highlighted { box-shadow: 0 0 0 2px var(--color-primary); }
+
+&**header { display: flex; align-items: center; }
+&**header-title { font-weight: 700; }
+&\_\_header-actions { margin-left: auto; display: flex; gap: 8px; }
+
+&**avatar { width: 40px; height: 40px; border-radius: 50%; }
+&**name { font-size: 14px; }
+}
+
+模板（Vue/Nuxt）：
+
+<div class="user-card user-card--highlighted">
+  <div class="user-card__header">
+    <h3 class="user-card__header-title">Alice</h3>
+    <div class="user-card__header-actions">
+      <button class="btn">Follow</button>
+      <button class="btn">Message</button>
+    </div>
+  </div>
+
+  <img class="user-card__avatar" />
+  <div class="user-card__name">Alice</div>
+</div>
+
+### 範例 2：拆成子 Block
+
+SCSS：
+.user-card { /_ 外層卡片 _/ }
+.user-card-header {
+display: flex; align-items: center;
+&**title { font-weight: 700; }
+&**actions { margin-left: auto; display: flex; gap: 8px; }
+}
+
+模板：
+
+<div class="user-card">
+  <div class="user-card-header">
+    <h3 class="user-card-header__title">Alice</h3>
+    <div class="user-card-header__actions">...</div>
+  </div>
+</div>
+
+### Do / Don't
+
+Do
+
+- `.product-card`, `.product-card__price`, `.product-card__price--sale`
+- `.form-field`, `.form-field__label`, `.form-field__input`
+
+Don't
+
+- `.header`, `.btn`（無前綴且易污染）
+- `#main .card > div:first-child span { ... }`（過度複雜）
+- `user-card__header__title`（元素的元素）
+
 **Maintainer:** Frank Liao (@frank.l)
