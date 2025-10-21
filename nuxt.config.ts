@@ -34,7 +34,10 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'Nuxt Starter',
-      meta: [{ name: 'description', content: 'Everything about - Nuxt-3' }],
+      meta: [{ name: 'description', content: 'Yuntek - Nuxt Starter' }],
+      htmlAttrs: {
+        lang: 'zh-Hant',
+      },
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
