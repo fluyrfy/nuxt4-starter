@@ -1,0 +1,8 @@
+{
+  "root": "app",
+  "layers": ["pages", "widgets", "features", "entities", "shared"],
+  "ignore": ["**/node_modules", "**/.git", "**/dist"],
+  "default": {
+    "segments": ["ui", "model", "api"]
+  }
+}
