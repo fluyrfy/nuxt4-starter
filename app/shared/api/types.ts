@@ -11,8 +11,12 @@ export interface ApiRequest {
   url: string
   method?: ApiMethod
   body?: any
+  query?: Record<string, any>
+  notify?: boolean
   headers?: Record<string, string>
+  responseType?: 'json' | 'blob'
   baseURL?: string
+  filename?: string
   onError?: (err: ApiError) => void
 }
 
